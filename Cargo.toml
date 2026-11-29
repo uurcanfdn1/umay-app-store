@@ -1,0 +1,25 @@
+[package]
+name = "umay-market"
+version = "0.1.1"
+edition = "2021"
+description = "Umay Market - Windows icin hafif ve modern winget uygulama magazasi"
+
+[dependencies]
+eframe = { version = "0.33.3", default-features = false, features = ["default_fonts", "glow"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+serde_json = "1.0"
+sha2 = "0.10"
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56.0"
+
+[build-dependencies]
+winres = "0.1"
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

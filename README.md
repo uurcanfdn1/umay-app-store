@@ -1,0 +1,174 @@
+# Umay Market
+
+Windows 10/11 için Rust + eframe/egui ile hazırlanmış hafif bir masaüstü uygulama mağazası.
+
+## Kullanım
+
+Umay Market.exe dosyasını çalıştırın. Kurulum gerektirmeyen bu sürüm, uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen kurulumlarda Windows onayı gerekebilir.
+
+## Özellikler
+
+- **Umay Market kendini güncelleyebilir (v0.1.1):** Güncellemeler ekranında
+  **Güncellemeleri Denetle** düğmesi Market'in kendi GitHub Release sürümünü
+  sorgular. Daha yüksek sürüm bulunursa **Market'i Güncelle** görünür. EXE
+  yalnızca resmi `uurcanfdn1/umay-app-store` GitHub deposundan indirilir ve
+  GitHub Release dosya boyutu ile SHA-256 `digest` alanı doğrulanır. Market
+  kapandığında geçici yardımcı süreç EXE'yi aynı konumda değiştirir ve yeni
+  sürümü açar; başarısız dosya değiştirme veya açma işleminde önceki dosya geri
+  konur. Tema ve kullanıcı ayarları değiştirilmez.
+
+### Market'in GitHub'dan kendi güncellemesini alabilmesi
+
+Market'in gerçek güncelleme kaynağı **`uurcanfdn1/umay-app-store`** deposudur.
+Bu depo ve bir GitHub Release oluşturulmadan uygulama güncelleme indirmez;
+ekranda bağlantı/yayın bulunamadı açıklaması gösterir. Yeni bir sürüm
+yayımlanırken:
+
+1. `Cargo.toml` içindeki `version` değerini artırın (örneğin `0.1.2`).
+2. `cargo +stable-x86_64-pc-windows-msvc build --release` ile yeni EXE'yi
+   derleyin ve **`Umay-Market-v0.1.2.exe`** olarak paketleyin.
+3. GitHub Releases üzerinde eşleşen **`v0.1.2`** etiketini kullanın; EXE
+   dosyasını Release'e yükleyin. Release taslak veya prerelease olmamalıdır.
+4. Release `assets[].digest` alanının `sha256:...` biçiminde gerçek dosyanın
+   SHA-256 değeriyle yayınlandığını doğrulayın. Eksik veya hatalı özet için
+   Market kurulum yapmayı reddeder. Release'den yalnızca EXE kullanılır,
+   Setup.exe kendini güncellemek için kabul edilmez.
+
+Eski sürümlere otomatik geçiş yapılmaz. Güncelleme uygulama kapalıyken uygulanır;
+aynı klasörde ikinci Market kurulumu bırakılmaz.
+
+- Deepin tasarımlı açık/koyu tema ve 100 hazır, doğrulanmış Winget uygulaması.
+- Sol menünün ilk kategori sırasında **Umay Uygulamaları** yer alır. Bağlı
+  GitHub hesabı `uurcanfdn1` üzerindeki herkese açık, Windows kurulum dosyası
+  yayınlanmış beş uygulama gösterilir: Hesap Makinesi, Hızlı Komut Paleti,
+  Not Defteri, Paint ve Performans. Özel depolar varsayılan katalogda bulunmaz.
+- Bu beş programın gerçek uygulama ikonları kaynak depolarından alınarak
+  `assets/icons/umay.*.png` dosyalarında saklanır ve Market EXE'sine gömülür.
+  Paint ikonu yeni Umay Paint tasarımıyla aynı görseldir. İkonlar bağlantısızken
+  de uygulama kartlarında ve detay ekranında görünür.
+- Umay uygulamaları için Market, GitHub Releases `latest` API'sinden en son
+  kararlı sürümü ve `Setup.exe` dosyasını alır. Dosya SHA-256 özeti ve
+  bildirilen boyutu doğrulanmadan çalıştırılmaz. İndirme iptal edilebilir,
+  kurulum Windows'ta Inno Setup sessiz moduyla yürütülür ve geçici kurulum
+  dosyası işlem sonunda silinir.
+- Kurulu Umay uygulamalarının sürümleri Windows Inno Setup kaldırma
+  kayıtlarından okunur. GitHub'da daha yüksek bir sürüm yayınlandığında
+  **Güncellemeler** ekranında **Güncelle** düğmesi görünür. Umay kategorisindeki
+  **GitHub Sürümlerini Yenile** düğmesiyle sürümler tekrar denetlenebilir.
+  Umay Dock da katalogda yer alır. Dock'un kurulu durumu Windows kaldırma
+  kaydı, kurulum dizinindeki ana EXE/DLL ve sürüm bilgisi doğrulanarak
+  belirlenir; GitHub'da yalnızca kaynak bulunması bir kurulum sayılmaz.
+  Dock 0.2.40 ve üstü gerçekten kuruluysa WinSS ve bağımsız kurulmamış
+  Hızlı Komut Paleti "Dock üzerinden yüklü" gösterilir; gömülü bileşenler
+  ayrı ayrı kaldırılamaz veya güncellenemez. Bağımsız Palet kurulumu
+  varsa kendi sürümü ve kurulum işlemleri korunur.
+  Henüz doğrulanmış GitHub Setup Release dosyası olmayan Dock için
+  Market kurulum veya güncelleme sunmaz.
+  Sürüm etiketi sayısal `v1.2.3` biçiminde olmalıdır ve yayınlanan sürümde
+  Windows `*Setup.exe` dosyasının GitHub SHA-256 `digest` bilgisi bulunmalıdır.
+  Özel depolar ve henüz yayınlanmamış kaynak kodu paketleri yüklenmez.
+  Yeni kurulumlarda koyu tema varsayılandır. Üst çubuktan yapılan açık/koyu
+  tema değişikliği Windows kullanıcı ayarları altında
+  %LOCALAPPDATA%\UmayMarket\theme.txt dosyasına kaydedilir ve bir sonraki
+  açılışta otomatik geri yüklenir. Ayar dosyası silinirse koyu tema kullanılır.
+- Önceden edinilmiş 43 marka ikon dosyası EXE içine gömülüdür. Chrome,
+  Firefox, Steam, Brave, Spotify ve VLC için renkli marka çizimleri kullanılır;
+  diğer bazı marka ikonları tek renkli logolardır. İkonlar artık renkli
+  bir zeminle yapay olarak tonlanmadan nötr bir kutucukta görünür. Genişletilen
+  katalogdaki diğer markalar renklerine uygun, vektör çizimli harf rozetleriyle
+  gösterilir; ikonların görünmesi için internet gerekmez.
+- Hazır katalog dışındaki canlı arama sonuçlarında renkli vektör harf rozeti gösterilir.
+- Kategoriler, uygulama kartları, detay sayfaları ve paket kimlikleri.
+- Detay sayfasında 42 uygulama için toplam 95 gerçek ekran görüntüsü bulunur.
+  Görseller yatay galeride gezilebilir ve tıklanarak büyütülebilir. 95 PNG dosyası
+  EXE içine gömülüdür; galerinin görüntülenmesi için internet gerekmez.
+  Görseli doğrulanamayan uygulamalarda yanıltıcı temsili görüntü gösterilmez.
+  Flathub AppStream kaynaklı görüntülerin bir kısmı Linux arayüzünü gösterir;
+  Windows sürümü farklı görünebilir.
+- Görüntüler yalnızca ilgili uygulamanın detay sayfası açılınca çözülerek
+  RAM/GPU dokularına yüklenir. Detay sayfasından geri dönüldüğünde, başka
+  sekmeye geçildiğinde veya başka bir uygulamanın detayına girildiğinde
+  önceki ekran görüntüleri önbellekten hemen çıkarılır. Tek uygulamanın
+  galerisi tutulur; farklı uygulamalar gezildikçe RAM'de birikmez.
+- Yerel sonuçlarla birlikte canlı winget araması.
+- Yüklü uygulamalar, kullanılabilir güncellemeler ve toplu güncelleme.
+- Kurulu uygulamalar winget ID'leri ve adlarıyla eşleştirilir; Windows 32/64-bit
+  ve kullanıcı kaldırma kayıtları da okunur. Başlat menüsündeki kullanıcı
+  ve sistem kısayollarının gerçek EXE hedefleri kontrol edilir. Microsoft Store
+  uygulamaları da kayıtlı paketlerinden taranır. Discord gibi farklı konumlara
+  kurulan uygulamalar algılanabilir. Yüklü Uygulamalar bölümünden liste
+  yenilenebilir ve tekrar eden uygulamalar tek kartta gösterilir.
+- Konsol penceresi açmadan yapılan sıralı yükleme, kaldırma ve güncelleme işlemleri.
+- Kartların sağ üst köşesinden birden fazla uygulama seçip tek tıkla toplu kurulum kuyruğuna ekleme.
+- Winget'in canlı çıktısından indirme yüzdesi, aktarılan miktar ve kurulum aşaması gösterimi.
+  Winget kesin yüzde vermediğinde belirsiz ilerleme animasyonu kullanılır.
+- Güncellemeler altındaki İndirilenler ekranında etkin yükleme/güncelleme,
+  sıradaki uygulamalar ve bu oturumda tamamlanan/başarısız işlemler gösterilir.
+  Bekleyen her işlem tek tek sıradan çıkarılabilir veya bütün bekleyenler
+  temizlenebilir. Çalışan winget işlemi onayla iptal edilebilir; kurulum
+  başlamışsa bir alt yükleyicinin değişiklikleri geri alınmayabilir.
+  İşlemler ancak sırası gelince başlatıldığından kuyruktan çıkarılan
+  yazılımlar yüklenmez. İptaller geçmişte ayrıca işaretlenir.
+  Alt durum çubuğunda tekrarlanan animasyon yerine yalnızca gerçek yüzde
+  bildirildiğinde ilerleme çubuğu gösterilir.
+  Yükleme başlatıldığında bu ekran otomatik açılır. Winget indirme miktarını
+  bildirdiğinde indirme hızı gerçek aktarılan bayt/zaman farkından hesaplanır;
+  miktar gelmezse tahmini hız uydurulmaz. İşlem geçmişi uygulama kapatılınca
+  sıfırlanır ve ekrandan elle temizlenebilir.
+- Koyu katmanlı kartlar, yumuşak hover vurgusu, kategori etiketleri ve premium afiş.
+- Deepin tarzı açık tema (#F3F5F8 sol menü, beyaz ana alan) ve
+  üst çubuktaki ay/güneş düğmesiyle anında koyu tema (#18191D / #1F2127).
+- 210 piksel yan menü: Popüler Öneriler, Temel Yazılımlar, kategori sayfaları,
+  Tüm Kategoriler, Uygulama Güncellemeleri ve Uygulama Yönetimi; mevcut
+  İndirilenler sekmesi de korunur.
+- Üst bölümde geri/ileri, canlı arama kutusu ve toplu kurulum sepeti.
+- Ana vitrinde iki adet 150 piksel tıklanabilir tanıtım afişi, iki sütunlu
+  İndirme Sıralaması ve üç öneri kartı; detaylarda özellik kartları.
+- Katalog src/catalog_data.rs içinde 100 benzersiz ID, yayıncı, Türkçe özet,
+  kategori ve marka rengiyle ayrı tutulur. Katalog beş adet 20'li blok olarak
+  Oyun & İletişim, İnternet & Tarayıcı, Multimedya & Tasarım, Geliştirici &
+  Ofis ve Sistem & Donanım kategorilerinden oluşur.
+- 81–100 arasındaki Sistem & Donanım listesi kullanıcı tarafından sağlandı.
+  Güncel kararlı Winget kaynağı MartiCliment.UniGetUI kimliğini bulamadığından
+  UniGetUI için doğrulanan Devolutions.UniGetUI paket kimliği kullanıldı.
+- 28 Kasım 2026 Winget kaynak kontrolünde Medal için geçerli ID
+  MedalB.V.Medal olduğundan kullanıcının eski Medal.Medal kaydı değiştirildi.
+  DaVinci Resolve'un resmi Winget kaydı bulunamadığı için bu tek kayıt yerine
+  doğrulanmış OpenShot.OpenShot eklendi. DaVinci'nin üçüncü taraf RPC
+  yardımcı uygulaması, yanlışlıkla ana uygulama olarak tanıtılmadı.
+
+## Kaynak koddan derleme
+
+Rust MSVC araç zinciri ve Visual Studio C++ Build Tools kurulu Windows bilgisayarda proje klasöründe şu komutu çalıştırın:
+
+    cargo +stable-x86_64-pc-windows-msvc build --release
+
+Derlenen dosya target\release\umay-market.exe konumunda bulunur. Son sürümün tek EXE dosyasını proje kökünde tutmak için bu dosyayı Umay Market.exe adıyla kopyalayabilirsiniz. Test için:
+
+    cargo +stable-x86_64-pc-windows-msvc test --release
+
+Kaynak dosyalar: Cargo.toml ve src/main.rs.
+
+Paket ID'lerini yeniden kontrol etmek için (Winget kaynaklarına internet erişimi gerekir):
+
+    python tools/verify_catalog.py
+
+Eski derleme önbelleği proje klasöründe tutulmaz. Gerekirse cargo build
+yeniden oluşturur. Güncel tek çalıştırılabilir dosya Umay Market.exe'dir.
+
+## İkon kaynakları
+
+İkon dosyaları assets/icons klasöründedir. Marka işaretlerinin çoğu Simple Icons
+projesinden alınmıştır; bazı uygulamalarda üreticinin kendi ikon dosyası veya
+resmî web sitesi simgesi kullanılır. Üretim için tools/fetch_icons.py betiği
+ikonları indirir ve src/icon_assets.rs dosyasını yeniden oluşturur.
+
+## Ekran görüntüsü kaynakları
+
+Gerçek program arayüzü görselleri Flathub AppStream üzerinden indirilmiştir.
+Her uygulamanın Flathub kimliği, görselin özgün URL'si ve varsa açıklaması
+`assets/screenshots/sources.json` içinde kayıtlıdır. Kaynak uygulamaların
+lisansları ve görsellerin kullanım hakları birbirinden farklı olabilir.
+Galeriyi güncellemek için `python tools/fetch_screenshots.py` çalıştırılır;
+dosyalar `assets/screenshots/` altına indirilir ve
+`src/screenshot_assets.rs` otomatik oluşturulur.
