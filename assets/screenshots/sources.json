@@ -1,0 +1,687 @@
+{
+  "AppWork.JDownloader": {
+    "flathub_id": "org.jdownloader.JDownloader",
+    "images": [
+      {
+        "filename": "appwork.jdownloader_1.png",
+        "caption": "JDownloader main window",
+        "url": "https://dl.flathub.org/media/org/jdownloader/JDownloader/a016cccd011e5fb2f9b3dfa9efe045e3/screenshots/image-1_624x468@1.png"
+      }
+    ]
+  },
+  "Audacity.Audacity": {
+    "flathub_id": "org.audacityteam.Audacity",
+    "images": [
+      {
+        "filename": "audacity.audacity_1.png",
+        "caption": "Main Window",
+        "url": "https://dl.flathub.org/media/org/audacityteam/Audacity/0ad4a24524b6c06220649dc83a08ae81/screenshots/image-1_624x392@1.png"
+      }
+    ]
+  },
+  "Bitwarden.Bitwarden": {
+    "flathub_id": "com.bitwarden.desktop",
+    "images": [
+      {
+        "filename": "bitwarden.bitwarden_1.png",
+        "caption": "Bitwarden on multiple devices",
+        "url": "https://dl.flathub.org/media/com/bitwarden/desktop/83d9610d5555193beebbd6ec3d3d2944/screenshots/image-1_624x374@1.png"
+      }
+    ]
+  },
+  "BleachBit.BleachBit": {
+    "flathub_id": "org.bleachbit.BleachBit",
+    "images": [
+      {
+        "filename": "bleachbit.bleachbit_1.png",
+        "caption": "Default dark mode, showing found junk files",
+        "url": "https://dl.flathub.org/media/org/bleachbit/BleachBit/d7c1afb3a4bc0128aa9f357ce5c5d94c/screenshots/image-1_624x416@1.png"
+      }
+    ]
+  },
+  "BlenderFoundation.Blender": {
+    "flathub_id": "org.blender.Blender",
+    "images": [
+      {
+        "filename": "blenderfoundation.blender_1.png",
+        "caption": "Sculpt",
+        "url": "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-1_624x351@1.png"
+      },
+      {
+        "filename": "blenderfoundation.blender_2.png",
+        "caption": "Model",
+        "url": "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-2_624x351@1.png"
+      },
+      {
+        "filename": "blenderfoundation.blender_3.png",
+        "caption": "Animate",
+        "url": "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-3_624x351@1.png"
+      }
+    ]
+  },
+  "Brave.Brave": {
+    "flathub_id": "com.brave.Browser",
+    "images": [
+      {
+        "filename": "brave.brave_1.png",
+        "caption": "Welcome page of Brave",
+        "url": "https://dl.flathub.org/media/com/brave/Browser/9a9633b2f45350ebc7e399de1dda4bb2/screenshots/image-1_624x438@1.png"
+      },
+      {
+        "filename": "brave.brave_2.png",
+        "caption": "New tab page of Brave",
+        "url": "https://dl.flathub.org/media/com/brave/Browser/9a9633b2f45350ebc7e399de1dda4bb2/screenshots/image-2_624x394@1.png"
+      }
+    ]
+  },
+  "DBeaver.DBeaver.Community": {
+    "flathub_id": "io.dbeaver.DBeaverCommunity",
+    "images": [
+      {
+        "filename": "dbeaver.dbeaver.community_1.png",
+        "caption": "General overview",
+        "url": "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/49b473071bb5503dd8a28474cf5ad4ea/screenshots/image-1_624x337@1.png"
+      },
+      {
+        "filename": "dbeaver.dbeaver.community_2.png",
+        "caption": "Entity Relationship Diagram",
+        "url": "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/49b473071bb5503dd8a28474cf5ad4ea/screenshots/image-2_624x334@1.png"
+      },
+      {
+        "filename": "dbeaver.dbeaver.community_3.png",
+        "caption": "Editing and running a SQL script",
+        "url": "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/49b473071bb5503dd8a28474cf5ad4ea/screenshots/image-3_624x334@1.png"
+      }
+    ]
+  },
+  "Discord.Discord": {
+    "flathub_id": "com.discordapp.Discord",
+    "images": [
+      {
+        "filename": "discord.discord_1.png",
+        "caption": "Dark Mode Window",
+        "url": "https://dl.flathub.org/media/com/discordapp/Discord/e691035f7bbd54885d17d1debdec3948/screenshots/image-1_624x478@1.png"
+      },
+      {
+        "filename": "discord.discord_2.png",
+        "caption": "Light Mode Window",
+        "url": "https://dl.flathub.org/media/com/discordapp/Discord/e691035f7bbd54885d17d1debdec3948/screenshots/image-2_624x478@1.png"
+      }
+    ]
+  },
+  "Flameshot.Flameshot": {
+    "flathub_id": "org.flameshot.Flameshot",
+    "images": [
+      {
+        "filename": "flameshot.flameshot_1.png",
+        "caption": "Flameshot Usage",
+        "url": "https://dl.flathub.org/media/org/flameshot/Flameshot/274c25b4edc1826e788b8068cf8d8b14/screenshots/image-1_624x266@1.png"
+      },
+      {
+        "filename": "flameshot.flameshot_2.png",
+        "caption": "Demo of Pixelation, Arrow, Box, And Counter Bubble",
+        "url": "https://dl.flathub.org/media/org/flameshot/Flameshot/274c25b4edc1826e788b8068cf8d8b14/screenshots/image-2_orig.png"
+      },
+      {
+        "filename": "flameshot.flameshot_3.png",
+        "caption": "The Launcher Window",
+        "url": "https://dl.flathub.org/media/org/flameshot/Flameshot/274c25b4edc1826e788b8068cf8d8b14/screenshots/image-3_orig.png"
+      }
+    ]
+  },
+  "GIMP.GIMP.3": {
+    "flathub_id": "org.gimp.GIMP",
+    "images": [
+      {
+        "filename": "gimp.gimp.3_1.png",
+        "caption": "Scene 4 cut 15 of \"ZeMarmot\" being edited in GIMP. Illustration by Aryeom (CC by-sa 4.0 International)",
+        "url": "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-1_624x351@1.png"
+      },
+      {
+        "filename": "gimp.gimp.3_2.png",
+        "caption": "Gull on beach photograph being edited in GIMP. Photo by Iana (CC by-sa 4.0 International)",
+        "url": "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-2_624x340@1.png"
+      },
+      {
+        "filename": "gimp.gimp.3_3.png",
+        "caption": "Portrait of Sofiia being edited in GIMP. Photo by Sofia (CC by-sa 4.0 International)",
+        "url": "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-3_624x340@1.png"
+      }
+    ]
+  },
+  "Google.Chrome": {
+    "flathub_id": "com.google.Chrome",
+    "images": [
+      {
+        "filename": "google.chrome_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/com/google/Chrome/7461438e484f2abc7555c89a7224d2e7/screenshots/image-1_624x363@1.png"
+      },
+      {
+        "filename": "google.chrome_2.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/com/google/Chrome/7461438e484f2abc7555c89a7224d2e7/screenshots/image-2_624x363@1.png"
+      },
+      {
+        "filename": "google.chrome_3.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/com/google/Chrome/7461438e484f2abc7555c89a7224d2e7/screenshots/image-3_624x363@1.png"
+      }
+    ]
+  },
+  "HandBrake.HandBrake": {
+    "flathub_id": "fr.handbrake.ghb",
+    "images": [
+      {
+        "filename": "handbrake.handbrake_1.png",
+        "caption": "Main window and settings summary",
+        "url": "https://dl.flathub.org/media/fr/handbrake/ghb/ba64e7a37b2b3270d6065fdca313dfa3/screenshots/image-1_orig.png"
+      },
+      {
+        "filename": "handbrake.handbrake_2.png",
+        "caption": "Video resolution and cropping settings",
+        "url": "https://dl.flathub.org/media/fr/handbrake/ghb/ba64e7a37b2b3270d6065fdca313dfa3/screenshots/image-2_orig.png"
+      },
+      {
+        "filename": "handbrake.handbrake_3.png",
+        "caption": "Video encoder settings",
+        "url": "https://dl.flathub.org/media/fr/handbrake/ghb/ba64e7a37b2b3270d6065fdca313dfa3/screenshots/image-3_orig.png"
+      }
+    ]
+  },
+  "HeroicGamesLauncher.HeroicGamesLauncher": {
+    "flathub_id": "com.heroicgameslauncher.hgl",
+    "images": [
+      {
+        "filename": "heroicgameslauncher.heroicgameslauncher_1.png",
+        "caption": "Library",
+        "url": "https://dl.flathub.org/media/com/heroicgameslauncher/hgl/086b2f476c35a2b036fbad1b19d7a285/screenshots/image-1_624x436@1.png"
+      },
+      {
+        "filename": "heroicgameslauncher.heroicgameslauncher_2.png",
+        "caption": "GamePage",
+        "url": "https://dl.flathub.org/media/com/heroicgameslauncher/hgl/086b2f476c35a2b036fbad1b19d7a285/screenshots/image-2_624x436@1.png"
+      },
+      {
+        "filename": "heroicgameslauncher.heroicgameslauncher_3.png",
+        "caption": "Stores",
+        "url": "https://dl.flathub.org/media/com/heroicgameslauncher/hgl/086b2f476c35a2b036fbad1b19d7a285/screenshots/image-3_624x436@1.png"
+      }
+    ]
+  },
+  "Inkscape.Inkscape": {
+    "flathub_id": "org.inkscape.Inkscape",
+    "images": [
+      {
+        "filename": "inkscape.inkscape_1.png",
+        "caption": "Editing a Flatpak Logo",
+        "url": "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-1_624x383@1.png"
+      },
+      {
+        "filename": "inkscape.inkscape_2.png",
+        "caption": "Multipage editing",
+        "url": "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-2_624x382@1.png"
+      },
+      {
+        "filename": "inkscape.inkscape_3.png",
+        "caption": "Editing with Inkscape",
+        "url": "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-3_624x382@1.png"
+      }
+    ]
+  },
+  "KDE.Kdenlive": {
+    "flathub_id": "org.kde.kdenlive",
+    "images": [
+      {
+        "filename": "kde.kdenlive_1.png",
+        "caption": "Dark theme",
+        "url": "https://dl.flathub.org/media/org/kde/kdenlive.desktop/43ea1daa3a961b305292f8cd7ccae60f/screenshots/image-1_624x369@1.png"
+      },
+      {
+        "filename": "kde.kdenlive_2.png",
+        "caption": "Default interface",
+        "url": "https://dl.flathub.org/media/org/kde/kdenlive.desktop/43ea1daa3a961b305292f8cd7ccae60f/screenshots/image-2_624x356@1.png"
+      },
+      {
+        "filename": "kde.kdenlive_3.png",
+        "caption": "Color correction",
+        "url": "https://dl.flathub.org/media/org/kde/kdenlive.desktop/43ea1daa3a961b305292f8cd7ccae60f/screenshots/image-3_624x358@1.png"
+      }
+    ]
+  },
+  "KDE.Krita": {
+    "flathub_id": "org.kde.krita",
+    "images": [
+      {
+        "filename": "kde.krita_1.png",
+        "caption": "Krita is a full-featured digital painting studio",
+        "url": "https://dl.flathub.org/media/org/kde/krita/530c582f7eee53102ed8ddc13f2fc4e1/screenshots/image-1_624x338@1.png"
+      },
+      {
+        "filename": "kde.krita_2.png",
+        "caption": "The startup window now also gives you the latest news about Krita",
+        "url": "https://dl.flathub.org/media/org/kde/krita/530c582f7eee53102ed8ddc13f2fc4e1/screenshots/image-2_624x338@1.png"
+      },
+      {
+        "filename": "kde.krita_3.png",
+        "caption": "There are over ten immensely powerful brush engines",
+        "url": "https://dl.flathub.org/media/org/kde/krita/530c582f7eee53102ed8ddc13f2fc4e1/screenshots/image-3_624x351@1.png"
+      }
+    ]
+  },
+  "LibreWolf.LibreWolf": {
+    "flathub_id": "io.gitlab.librewolf-community",
+    "images": [
+      {
+        "filename": "librewolf.librewolf_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/io/gitlab/librewolf-community/14e0babe09d0f51eb3d34fe2d031aa60/screenshots/image-1_624x501@1.png"
+      }
+    ]
+  },
+  "LocalSend.LocalSend": {
+    "flathub_id": "org.localsend.localsend_app",
+    "images": [
+      {
+        "filename": "localsend.localsend_1.png",
+        "caption": "Receiving interface",
+        "url": "https://dl.flathub.org/media/org/localsend/localsend_app/e1bb6e9a29b498c0a48de1a5683c652a/screenshots/image-1_624x457@1.png"
+      },
+      {
+        "filename": "localsend.localsend_2.png",
+        "caption": "Sending interface",
+        "url": "https://dl.flathub.org/media/org/localsend/localsend_app/e1bb6e9a29b498c0a48de1a5683c652a/screenshots/image-2_624x457@1.png"
+      },
+      {
+        "filename": "localsend.localsend_3.png",
+        "caption": "Settings interface",
+        "url": "https://dl.flathub.org/media/org/localsend/localsend_app/e1bb6e9a29b498c0a48de1a5683c652a/screenshots/image-3_624x457@1.png"
+      }
+    ]
+  },
+  "Meltytech.Shotcut": {
+    "flathub_id": "org.shotcut.Shotcut",
+    "images": [
+      {
+        "filename": "meltytech.shotcut_1.png",
+        "caption": "Wide Format Support",
+        "url": "https://dl.flathub.org/media/org/shotcut/Shotcut/c6c9911162213f0f4e4f246342019836/screenshots/image-1_624x385@1.png"
+      },
+      {
+        "filename": "meltytech.shotcut_2.png",
+        "caption": "Audio Features",
+        "url": "https://dl.flathub.org/media/org/shotcut/Shotcut/c6c9911162213f0f4e4f246342019836/screenshots/image-2_orig.png"
+      },
+      {
+        "filename": "meltytech.shotcut_3.png",
+        "caption": "Video Effects",
+        "url": "https://dl.flathub.org/media/org/shotcut/Shotcut/c6c9911162213f0f4e4f246342019836/screenshots/image-3_624x522@1.png"
+      }
+    ]
+  },
+  "Microsoft.VisualStudioCode": {
+    "flathub_id": "com.visualstudio.code",
+    "images": [
+      {
+        "filename": "microsoft.visualstudiocode_1.png",
+        "caption": "Editing TypeScript",
+        "url": "https://dl.flathub.org/media/com/visualstudio/code/43faa94c3e0f54b91eed015554a7c571/screenshots/image-1_624x339@1.png"
+      }
+    ]
+  },
+  "MoonlightGameStreamingProject.Moonlight": {
+    "flathub_id": "com.moonlight_stream.Moonlight",
+    "images": [
+      {
+        "filename": "moonlightgamestreamingproject.moonlight_1.png",
+        "caption": "Host selection page showing local PCs",
+        "url": "https://dl.flathub.org/media/com/moonlight_stream/Moonlight/2bce5d438540c043d749224711ea73db/screenshots/image-1_624x351@1.png"
+      },
+      {
+        "filename": "moonlightgamestreamingproject.moonlight_2.png",
+        "caption": "Settings page displaying streaming options",
+        "url": "https://dl.flathub.org/media/com/moonlight_stream/Moonlight/2bce5d438540c043d749224711ea73db/screenshots/image-2_624x351@1.png"
+      }
+    ]
+  },
+  "Mozilla.Firefox": {
+    "flathub_id": "org.mozilla.firefox",
+    "images": [
+      {
+        "filename": "mozilla.firefox_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org.mozilla.firefox-stable/624x351/org.mozilla.firefox-af5d1ae7c121ea4864b3c5a1098f8f9c.png"
+      },
+      {
+        "filename": "mozilla.firefox_2.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org.mozilla.firefox-stable/624x351/org.mozilla.firefox-c6f98b38b8b28b113a75a6b34037b759.png"
+      },
+      {
+        "filename": "mozilla.firefox_3.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org.mozilla.firefox-stable/624x351/org.mozilla.firefox-60e855c1f4180607e40c9762a0fb9fa6.png"
+      }
+    ]
+  },
+  "Mozilla.Thunderbird": {
+    "flathub_id": "org.mozilla.Thunderbird",
+    "images": [
+      {
+        "filename": "mozilla.thunderbird_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org.mozilla.Thunderbird-stable/624x351/org.mozilla.Thunderbird-6d680df8fa5a1a0c374882c019e09714.png"
+      },
+      {
+        "filename": "mozilla.thunderbird_2.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org.mozilla.Thunderbird-stable/624x351/org.mozilla.Thunderbird-70c1d7576c238e58e02e7ae0fcb7906b.png"
+      }
+    ]
+  },
+  "Nextcloud.NextcloudDesktop": {
+    "flathub_id": "com.nextcloud.desktopclient.nextcloud",
+    "images": [
+      {
+        "filename": "nextcloud.nextclouddesktop_1.png",
+        "caption": "The options dialog",
+        "url": "https://dl.flathub.org/media/com/nextcloud/desktopclient.nextcloud/f9a8e52596e7e5744502215cff7c8963/screenshots/image-1_624x622@1.png"
+      }
+    ]
+  },
+  "OBSProject.OBSStudio": {
+    "flathub_id": "com.obsproject.Studio",
+    "images": [
+      {
+        "filename": "obsproject.obsstudio_1.png",
+        "caption": "The OBS Studio window showing a card game, the project website, a video, and a purple rectangle",
+        "url": "https://dl.flathub.org/media/com/obsproject/Studio/96d6415bfdde18eb1806407f2d4bb361/screenshots/image-1_624x436@1.png"
+      }
+    ]
+  },
+  "ONLYOFFICE.DesktopEditors": {
+    "flathub_id": "org.onlyoffice.desktopeditors",
+    "images": [
+      {
+        "filename": "onlyoffice.desktopeditors_1.png",
+        "caption": "Home",
+        "url": "https://dl.flathub.org/media/org/onlyoffice/desktopeditors/3760ea2b23912d02a32ae35898f66582/screenshots/image-1_624x436@1.png"
+      },
+      {
+        "filename": "onlyoffice.desktopeditors_2.png",
+        "caption": "AI Tools",
+        "url": "https://dl.flathub.org/media/org/onlyoffice/desktopeditors/3760ea2b23912d02a32ae35898f66582/screenshots/image-2_624x436@1.png"
+      },
+      {
+        "filename": "onlyoffice.desktopeditors_3.png",
+        "caption": "Docs",
+        "url": "https://dl.flathub.org/media/org/onlyoffice/desktopeditors/3760ea2b23912d02a32ae35898f66582/screenshots/image-3_624x436@1.png"
+      }
+    ]
+  },
+  "Obsidian.Obsidian": {
+    "flathub_id": "md.obsidian.Obsidian",
+    "images": [
+      {
+        "filename": "obsidian.obsidian_1.png",
+        "caption": "Screenshot of Obsidian's main interface",
+        "url": "https://dl.flathub.org/media/md/obsidian/Obsidian/cf7bc04e771397dee717a90628eeba9d/screenshots/image-1_624x330@1.png"
+      },
+      {
+        "filename": "obsidian.obsidian_2.png",
+        "caption": "Examples of Obsidian's basic text formatting capabilities",
+        "url": "https://dl.flathub.org/media/md/obsidian/Obsidian/cf7bc04e771397dee717a90628eeba9d/screenshots/image-2_624x716@1.png"
+      },
+      {
+        "filename": "obsidian.obsidian_3.png",
+        "caption": "Screenshot of Obsidian's graph view",
+        "url": "https://dl.flathub.org/media/md/obsidian/Obsidian/cf7bc04e771397dee717a90628eeba9d/screenshots/image-3_624x436@1.png"
+      }
+    ]
+  },
+  "OpenShot.OpenShot": {
+    "flathub_id": "org.openshot.OpenShot",
+    "images": [
+      {
+        "filename": "openshot.openshot_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org/openshot/OpenShot/70e490a97108be7b86e11ffcf7674bfa/screenshots/image-1_624x407@1.png"
+      },
+      {
+        "filename": "openshot.openshot_2.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org/openshot/OpenShot/70e490a97108be7b86e11ffcf7674bfa/screenshots/image-2_624x444@1.png"
+      }
+    ]
+  },
+  "Postman.Postman": {
+    "flathub_id": "com.getpostman.Postman",
+    "images": [
+      {
+        "filename": "postman.postman_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/com/getpostman/Postman/7104a5b9309ec1afd5011c24f6d2d313/screenshots/image-1_624x390@1.png"
+      }
+    ]
+  },
+  "PrismLauncher.PrismLauncher": {
+    "flathub_id": "org.prismlauncher.PrismLauncher",
+    "images": [
+      {
+        "filename": "prismlauncher.prismlauncher_1.png",
+        "caption": "The main Prism Launcher window",
+        "url": "https://dl.flathub.org/media/org/prismlauncher/PrismLauncher/61a6268120825540bced2adcb8e6b734/screenshots/image-1_624x462@1.png"
+      },
+      {
+        "filename": "prismlauncher.prismlauncher_2.png",
+        "caption": "Modpack installation",
+        "url": "https://dl.flathub.org/media/org/prismlauncher/PrismLauncher/61a6268120825540bced2adcb8e6b734/screenshots/image-2_624x471@1.png"
+      },
+      {
+        "filename": "prismlauncher.prismlauncher_3.png",
+        "caption": "Modpack updating",
+        "url": "https://dl.flathub.org/media/org/prismlauncher/PrismLauncher/61a6268120825540bced2adcb8e6b734/screenshots/image-3_624x454@1.png"
+      }
+    ]
+  },
+  "Proton.ProtonVPN": {
+    "flathub_id": "com.protonvpn.www",
+    "images": [
+      {
+        "filename": "proton.protonvpn_1.png",
+        "caption": "Proton VPN application window open on an Ubuntu desktop, showing a list of countries to connect to.",
+        "url": "https://dl.flathub.org/media/com/protonvpn/www/8541655bacb76e4f2945faa579ae2d6a/screenshots/image-1_624x323@1.png"
+      }
+    ]
+  },
+  "SoftDeluxe.FreeDownloadManager": {
+    "flathub_id": "org.freedownloadmanager.Manager",
+    "images": [
+      {
+        "filename": "softdeluxe.freedownloadmanager_1.png",
+        "caption": "Main window",
+        "url": "https://dl.flathub.org/media/org/freedownloadmanager/Manager/8e4d034ca36253d9d583435d1f5a626e/screenshots/image-1_624x421@1.png"
+      }
+    ]
+  },
+  "Spotify.Spotify": {
+    "flathub_id": "com.spotify.Client",
+    "images": [
+      {
+        "filename": "spotify.spotify_1.png",
+        "caption": "Artist",
+        "url": "https://dl.flathub.org/media/com/spotify/Client/2be38d678bbcc0e04cec0c19c60a80fe/screenshots/image-1_624x351@1.png"
+      },
+      {
+        "filename": "spotify.spotify_2.png",
+        "caption": "Playlist",
+        "url": "https://dl.flathub.org/media/com/spotify/Client/2be38d678bbcc0e04cec0c19c60a80fe/screenshots/image-2_624x351@1.png"
+      },
+      {
+        "filename": "spotify.spotify_3.png",
+        "caption": "Podcast",
+        "url": "https://dl.flathub.org/media/com/spotify/Client/2be38d678bbcc0e04cec0c19c60a80fe/screenshots/image-3_624x351@1.png"
+      }
+    ]
+  },
+  "Telegram.TelegramDesktop": {
+    "flathub_id": "org.telegram.desktop",
+    "images": [
+      {
+        "filename": "telegram.telegramdesktop_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org/telegram/desktop/af33066ba53989ab2853bf732502f6c1/screenshots/image-1_624x431@1.png"
+      },
+      {
+        "filename": "telegram.telegramdesktop_2.png",
+        "caption": "A lightning-fast native app that seamlessly syncs with your other devices",
+        "url": "https://dl.flathub.org/media/org/telegram/desktop/af33066ba53989ab2853bf732502f6c1/screenshots/image-2_624x390@1.png"
+      },
+      {
+        "filename": "telegram.telegramdesktop_3.png",
+        "caption": "A fully autonomous Telegram app, no phone connection required",
+        "url": "https://dl.flathub.org/media/org/telegram/desktop/af33066ba53989ab2853bf732502f6c1/screenshots/image-3_624x390@1.png"
+      }
+    ]
+  },
+  "TheDocumentFoundation.LibreOffice": {
+    "flathub_id": "org.libreoffice.LibreOffice",
+    "images": [
+      {
+        "filename": "thedocumentfoundation.libreoffice_1.png",
+        "caption": "Sample Writer document",
+        "url": "https://dl.flathub.org/media/org/libreoffice/LibreOffice/341e8fb5e2267b0cdc5e932b3886a08e/screenshots/image-1_624x436@1.png"
+      },
+      {
+        "filename": "thedocumentfoundation.libreoffice_2.png",
+        "caption": "Sample Calc document",
+        "url": "https://dl.flathub.org/media/org/libreoffice/LibreOffice/341e8fb5e2267b0cdc5e932b3886a08e/screenshots/image-2_624x362@1.png"
+      },
+      {
+        "filename": "thedocumentfoundation.libreoffice_3.png",
+        "caption": "Sample Impress document",
+        "url": "https://dl.flathub.org/media/org/libreoffice/LibreOffice/341e8fb5e2267b0cdc5e932b3886a08e/screenshots/image-3_624x453@1.png"
+      }
+    ]
+  },
+  "Valve.Steam": {
+    "flathub_id": "com.valvesoftware.Steam",
+    "images": [
+      {
+        "filename": "valve.steam_1.png",
+        "caption": "The main Steam library window",
+        "url": "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-1_624x533@1.png"
+      },
+      {
+        "filename": "valve.steam_2.png",
+        "caption": "Steam Store interface",
+        "url": "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-2_624x351@1.png"
+      },
+      {
+        "filename": "valve.steam_3.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-3_624x302@1.png"
+      }
+    ]
+  },
+  "Vencord.Vesktop": {
+    "flathub_id": "dev.vencord.Vesktop",
+    "images": [
+      {
+        "filename": "vencord.vesktop_1.png",
+        "caption": "Main chat window",
+        "url": "https://dl.flathub.org/media/dev/vencord/Vesktop/1d65969ea2a9bc5eff5f8f5514545a2d/screenshots/image-1_624x421@1.png"
+      },
+      {
+        "filename": "vencord.vesktop_2.png",
+        "caption": "Integrated Vencord plugin settings",
+        "url": "https://dl.flathub.org/media/dev/vencord/Vesktop/1d65969ea2a9bc5eff5f8f5514545a2d/screenshots/image-2_624x421@1.png"
+      }
+    ]
+  },
+  "VideoLAN.VLC": {
+    "flathub_id": "org.videolan.VLC",
+    "images": [
+      {
+        "filename": "videolan.vlc_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org/videolan/VLC/c1c97dde88a22efc4a61b9737d318570/screenshots/image-1_624x430@1.png"
+      },
+      {
+        "filename": "videolan.vlc_2.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org/videolan/VLC/c1c97dde88a22efc4a61b9737d318570/screenshots/image-2_624x477@1.png"
+      },
+      {
+        "filename": "videolan.vlc_3.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/org/videolan/VLC/c1c97dde88a22efc4a61b9737d318570/screenshots/image-3_624x428@1.png"
+      }
+    ]
+  },
+  "Vivaldi.Vivaldi": {
+    "flathub_id": "com.vivaldi.Vivaldi",
+    "images": [
+      {
+        "filename": "vivaldi.vivaldi_1.png",
+        "caption": "Vivaldi browser with a unified theme to showcase how a darker background image looks covering the whole UI.",
+        "url": "https://dl.flathub.org/media/com/vivaldi/Vivaldi/7f27e4c2a371ba59765db31e3e5cdf86/screenshots/image-1_624x351@1.png"
+      },
+      {
+        "filename": "vivaldi.vivaldi_2.png",
+        "caption": "Vivaldi browser with a unified theme that has a background image showing a person with a hiking stick and a backpack overlooking foggy heath land.",
+        "url": "https://dl.flathub.org/media/com/vivaldi/Vivaldi/7f27e4c2a371ba59765db31e3e5cdf86/screenshots/image-2_624x351@1.png"
+      },
+      {
+        "filename": "vivaldi.vivaldi_3.png",
+        "caption": "Zoomed up on the address field and combined site info drop down of the Vivaldi Browser, showing the security and site blocking options.",
+        "url": "https://dl.flathub.org/media/com/vivaldi/Vivaldi/7f27e4c2a371ba59765db31e3e5cdf86/screenshots/image-3_624x351@1.png"
+      }
+    ]
+  },
+  "Zen-Team.Zen-Browser": {
+    "flathub_id": "app.zen_browser.zen",
+    "images": [
+      {
+        "filename": "zen-team.zen-browser_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/app/zen_browser/zen/dcd0308f712faee3a5ac958b166e336d/screenshots/image-1_624x430@1.png"
+      }
+    ]
+  },
+  "Zoom.Zoom": {
+    "flathub_id": "us.zoom.Zoom",
+    "images": [
+      {
+        "filename": "zoom.zoom_1.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/us/zoom/Zoom/4c27847441e36b86260f273a500acbc6/screenshots/image-1_624x367@1.png"
+      },
+      {
+        "filename": "zoom.zoom_2.png",
+        "caption": "",
+        "url": "https://dl.flathub.org/media/us/zoom/Zoom/4c27847441e36b86260f273a500acbc6/screenshots/image-2_624x424@1.png"
+      }
+    ]
+  },
+  "qBittorrent.qBittorrent": {
+    "flathub_id": "org.qbittorrent.qBittorrent",
+    "images": [
+      {
+        "filename": "qbittorrent.qbittorrent_1.png",
+        "caption": "Main window (General tab collapsed)",
+        "url": "https://dl.flathub.org/media/org/qbittorrent/qBittorrent/6cee0ee608af55b4fd26e6f86ae7d35e/screenshots/image-1_624x411@1.png"
+      },
+      {
+        "filename": "qbittorrent.qbittorrent_2.png",
+        "caption": "Main window (General tab expanded)",
+        "url": "https://dl.flathub.org/media/org/qbittorrent/qBittorrent/6cee0ee608af55b4fd26e6f86ae7d35e/screenshots/image-2_624x411@1.png"
+      },
+      {
+        "filename": "qbittorrent.qbittorrent_3.png",
+        "caption": "Options dialog",
+        "url": "https://dl.flathub.org/media/org/qbittorrent/qBittorrent/6cee0ee608af55b4fd26e6f86ae7d35e/screenshots/image-3_624x530@1.png"
+      }
+    ]
+  }
+}

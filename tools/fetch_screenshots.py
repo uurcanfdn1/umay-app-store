@@ -1,0 +1,164 @@
+"""Fetch authentic Flathub AppStream screenshots for matching Umay Market apps.
+
+Images and their source URLs are kept in assets/screenshots/. The generated Rust
+module embeds only successfully downloaded PNGs, so the EXE works offline.
+Run from the repository root: python tools/fetch_screenshots.py
+"""
+
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
+from pathlib import Path
+import re
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = ROOT / "assets" / "screenshots"
+RUST = ROOT / "src" / "screenshot_assets.rs"
+LIMIT = 3
+HEADERS = {"User-Agent": "UmayMarket/1.0 (AppStream screenshot gallery)"}
+
+# Explicit one-to-one mappings. Do not substitute alternative or imitation apps.
+# Flathub screenshots are primarily Linux UI, not Windows screen captures.
+APPS = {
+    "Discord.Discord": "com.discordapp.Discord",
+    "Valve.Steam": "com.valvesoftware.Steam",
+    "OBSProject.OBSStudio": "com.obsproject.Studio",
+    "Spotify.Spotify": "com.spotify.Client",
+    "Telegram.TelegramDesktop": "org.telegram.desktop",
+    "HeroicGamesLauncher.HeroicGamesLauncher": "com.heroicgameslauncher.hgl",
+    "PrismLauncher.PrismLauncher": "org.prismlauncher.PrismLauncher",
+    "MoonlightGameStreamingProject.Moonlight": "com.moonlight_stream.Moonlight",
+    "Vencord.Vesktop": "dev.vencord.Vesktop",
+    "Brave.Brave": "com.brave.Browser",
+    "Google.Chrome": "com.google.Chrome",
+    "Mozilla.Firefox": "org.mozilla.firefox",
+    "Zen-Team.Zen-Browser": "app.zen_browser.zen",
+    "Vivaldi.Vivaldi": "com.vivaldi.Vivaldi",
+    "LibreWolf.LibreWolf": "io.gitlab.librewolf-community",
+    "qBittorrent.qBittorrent": "org.qbittorrent.qBittorrent",
+    "SoftDeluxe.FreeDownloadManager": "org.freedownloadmanager.Manager",
+    "AppWork.JDownloader": "org.jdownloader.JDownloader",
+    "Proton.ProtonVPN": "com.protonvpn.www",
+    "Mozilla.Thunderbird": "org.mozilla.Thunderbird",
+    "Zoom.Zoom": "us.zoom.Zoom",
+    "Nextcloud.NextcloudDesktop": "com.nextcloud.desktopclient.nextcloud",
+    "LocalSend.LocalSend": "org.localsend.localsend_app",
+    "VideoLAN.VLC": "org.videolan.VLC",
+    "GIMP.GIMP.3": "org.gimp.GIMP",
+    "BlenderFoundation.Blender": "org.blender.Blender",
+    "KDE.Krita": "org.kde.krita",
+    "Inkscape.Inkscape": "org.inkscape.Inkscape",
+    "Audacity.Audacity": "org.audacityteam.Audacity",
+    "HandBrake.HandBrake": "fr.handbrake.ghb",
+    "KDE.Kdenlive": "org.kde.kdenlive",
+    "Meltytech.Shotcut": "org.shotcut.Shotcut",
+    "OpenShot.OpenShot": "org.openshot.OpenShot",
+    "Flameshot.Flameshot": "org.flameshot.Flameshot",
+    "Microsoft.VisualStudioCode": "com.visualstudio.code",
+    "Postman.Postman": "com.getpostman.Postman",
+    "DBeaver.DBeaver.Community": "io.dbeaver.DBeaverCommunity",
+    "Obsidian.Obsidian": "md.obsidian.Obsidian",
+    "TheDocumentFoundation.LibreOffice": "org.libreoffice.LibreOffice",
+    "ONLYOFFICE.DesktopEditors": "org.onlyoffice.desktopeditors",
+    "Bitwarden.Bitwarden": "com.bitwarden.desktop",
+    "BleachBit.BleachBit": "org.bleachbit.BleachBit",
+}
+
+
+def download(url, max_bytes=4_000_000):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=25) as response:
+        data = response.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("Oversize image")
+    return data
+
+
+def collect(app_id, flathub_id):
+    endpoint = "https://flathub.org/api/v2/appstream/" + flathub_id
+    result = []
+    try:
+        listing = json.loads(download(endpoint))
+        for index, item in enumerate((listing.get("screenshots") or [])[:LIMIT], 1):
+            sizes = item.get("sizes", [])
+            # Prefer readable 624 px pictures, not the huge originals or tiny icons.
+            candidates = sorted(
+                [s for s in sizes if str(s.get("src", "")).endswith(".png")],
+                key=lambda s: abs(int(s.get("width") or 0) - 624),
+            )
+            if not candidates:
+                continue
+            image_url = candidates[0]["src"]
+            try:
+                data = download(image_url)
+                if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise ValueError("Not PNG")
+                name = re.sub(r"[^a-z0-9._-]", "_", app_id.lower()) + f"_{index}.png"
+                (OUTPUT / name).write_bytes(data)
+                result.append(
+                    {
+                        "filename": name,
+                        "caption": str(item.get("caption") or ""),
+                        "url": image_url,
+                    }
+                )
+            except Exception as exc:
+                print(f"  image error {app_id} #{index}: {exc}", flush=True)
+    except Exception as exc:
+        print(f"  app error {flathub_id}: {exc}", flush=True)
+    return app_id, flathub_id, result
+
+
+def rust_string(s):
+    return json.dumps(s, ensure_ascii=False)
+
+
+def generate(results):
+    lines = [
+        "// Generated by tools/fetch_screenshots.py. Real Flathub AppStream imagery.",
+        "pub struct ScreenshotAsset {",
+        "    pub caption: &'static str,",
+        "    pub bytes: &'static [u8],",
+        "}",
+        "",
+        "pub fn embedded_screenshots(id: &str) -> &'static [ScreenshotAsset] {",
+        "    match id.to_ascii_lowercase().as_str() {",
+    ]
+    for app_id, _, images in sorted(results):
+        if not images:
+            continue
+        lines.append(f'        {rust_string(app_id.lower())} => &[')
+        for item in images:
+            lines.append("            ScreenshotAsset {")
+            lines.append(f'                caption: {rust_string(item["caption"])},')
+            lines.append(
+                '                bytes: include_bytes!('
+                + rust_string("../assets/screenshots/" + item["filename"])
+                + "),"
+            )
+            lines.append("            },")
+        lines.append("        ],")
+    lines.extend(["        _ => &[],", "    }", "}", ""])
+    RUST.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures = [pool.submit(collect, app, flathub) for app, flathub in APPS.items()]
+        results = [future.result() for future in as_completed(futures)]
+    generate(results)
+    manifest = {
+        app: {"flathub_id": flathub, "images": images}
+        for app, flathub, images in sorted(results)
+        if images
+    }
+    (OUTPUT / "sources.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    count = sum(len(images) for _, _, images in results)
+    print(f"Gallery: {len(manifest)} apps, {count} authentic PNG screenshots", flush=True)
+
+
+if __name__ == "__main__":
+    main()
