@@ -1,0 +1,8 @@
+/target/
+/tools/__pycache__/
+*.pyc
+*.pyo
+*.log
+*.tmp
+/Umay Market.exe
+/dist/
