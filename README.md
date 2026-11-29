@@ -24,10 +24,10 @@ Bu depo ve bir GitHub Release oluşturulmadan uygulama güncelleme indirmez;
 ekranda bağlantı/yayın bulunamadı açıklaması gösterir. Yeni bir sürüm
 yayımlanırken:
 
-1. `Cargo.toml` içindeki `version` değerini artırın (örneğin `0.1.2`).
+1. `Cargo.toml` içindeki `version` değerini artırın (örneğin `0.1.3`).
 2. `cargo +stable-x86_64-pc-windows-msvc build --release` ile yeni EXE'yi
-   derleyin ve **`Umay-Market-v0.1.2.exe`** olarak paketleyin.
-3. GitHub Releases üzerinde eşleşen **`v0.1.2`** etiketini kullanın; EXE
+   derleyin ve **`Umay-Market-v0.1.3.exe`** olarak paketleyin.
+3. GitHub Releases üzerinde eşleşen **`v0.1.3`** etiketini kullanın; EXE
    dosyasını Release'e yükleyin. Release taslak veya prerelease olmamalıdır.
 4. Release `assets[].digest` alanının `sha256:...` biçiminde gerçek dosyanın
    SHA-256 değeriyle yayınlandığını doğrulayın. Eksik veya hatalı özet için
@@ -62,6 +62,18 @@ aynı klasörde ikinci Market kurulumu bırakılmaz.
   kayıtlarından okunur. GitHub'da daha yüksek bir sürüm yayınlandığında
   **Güncellemeler** ekranında **Güncelle** düğmesi görünür. Umay kategorisindeki
   **GitHub Sürümlerini Yenile** düğmesiyle sürümler tekrar denetlenebilir.
+  **Güncellemeleri Denetle** artık GitHub sürümlerini de yeniden sorgular.
+  Güncelleme sırasında Market, yalnızca ilgili uygulamanın Windows'a kayıtlı
+  kurulum klasöründeki çalışan süreçlerini kapatır, doğrulanmış Setup.exe
+  dosyasını çalıştırır, kurulan sürümü kontrol eder ve daha önce açıksa
+  uygulamayı tekrar başlatır. Kurulum başarısız olursa eski uygulamayı yeniden
+  açmayı dener. Dock güncellenirken önizleme/taşınabilir konumlarda çalışan
+  `Umay-Dock.exe` süreçleri de kapatılır; başarılı kurulumda kayıtlı dizindeki
+  yeni Dock açılır. Bu önizleme dosyaları diskten silinmez. Diğer uygulamaların
+  farklı klasörlerdeki taşınabilir kopyalarına dokunulmaz.
+  Bir güncellemenin algılanması için GitHub üzerinde yeni sürüm numarasıyla
+  (örneğin v0.2.42) yayınlanmış, SHA-256 özeti bulunan bir Setup.exe gerekir;
+  yalnızca kodu depoya göndermek güncelleme oluşturmaz.
   Umay Dock da katalogda yer alır. Dock'un kurulu durumu Windows kaldırma
   kaydı, kurulum dizinindeki ana EXE/DLL ve sürüm bilgisi doğrulanarak
   belirlenir; GitHub'da yalnızca kaynak bulunması bir kurulum sayılmaz.

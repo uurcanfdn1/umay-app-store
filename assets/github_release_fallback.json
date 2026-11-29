@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "entries": {
+    "umay-hesap-makinesi": {
+      "release": {
+        "tag_name": "v0.1.1",
+        "assets": [
+          {
+            "name": "Umay-Hesap-Makinesi-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-hesap-makinesi/releases/download/v0.1.1/Umay-Hesap-Makinesi-Setup.exe",
+            "digest": "sha256:01c84c4c0858e7589506ae6004f44f01dfa5e9f3e06232cab6edfbd4b5db459e",
+            "size": 4027151
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "umay-hizli-komut-paleti": {
+      "release": {
+        "tag_name": "v0.1.2",
+        "assets": [
+          {
+            "name": "Umay-Hizli-Komut-Paleti-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-hizli-komut-paleti/releases/download/v0.1.2/Umay-Hizli-Komut-Paleti-Setup.exe",
+            "digest": "sha256:2baf9ded282c2406157fd72ea61bfb43127575f7a3398105b6ffd40c98b53ab8",
+            "size": 4190969
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "umay-not-defteri": {
+      "release": {
+        "tag_name": "v0.1.1",
+        "assets": [
+          {
+            "name": "Umay-Not-Defteri-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-not-defteri/releases/download/v0.1.1/Umay-Not-Defteri-Setup.exe",
+            "digest": "sha256:316520cf83397b0e4f880cb079e7422b0b91aeeebb96ff91d836e356dfd91e5c",
+            "size": 3441690
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "umay-paint": {
+      "release": {
+        "tag_name": "v0.1.1",
+        "assets": [
+          {
+            "name": "Umay-Paint-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-paint/releases/download/v0.1.1/Umay-Paint-Setup.exe",
+            "digest": "sha256:7df0f7331ce8cae153ad0b3564c8887a00023f43de36bb5b1961c806491bde69",
+            "size": 6827463
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "performans-gosterge-araci": {
+      "release": {
+        "tag_name": "v0.2.3",
+        "assets": [
+          {
+            "name": "Performans-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/performans-gosterge-araci/releases/download/v0.2.3/Performans-Setup.exe",
+            "digest": "sha256:71546a1a296ee687d65074ba82f31149d3d3995e8876d59c177d3a6a0d704b5c",
+            "size": 3870159
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "umay-dock": {
+      "release": {
+        "tag_name": "v0.2.41",
+        "assets": [
+          {
+            "name": "Umay-Dock-v0.2.41-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-dock/releases/download/v0.2.41/Umay-Dock-v0.2.41-Setup.exe",
+            "digest": "sha256:8c8e37cd4a922f9045e6284f56e2fa8f74bd994fdd0d23c0ccada89b7fa06f3e",
+            "size": 6112721
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "umay-ekran-alinti-araci": {
+      "release": {
+        "tag_name": "v0.7.5",
+        "assets": [
+          {
+            "name": "Umay-WinSS-v0.7.5-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-ekran-alinti-araci/releases/download/v0.7.5/Umay-WinSS-v0.7.5-Setup.exe",
+            "digest": "sha256:48103038ec4fae562594801566896f35d250020b1ab1b5ef16312d9407522f44",
+            "size": 5309884
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    }
+  },
+  "blocked_until": 0,
+  "last_refresh_attempt": 0
+}

@@ -83,6 +83,10 @@ pub fn check() -> Result<Release, String> {
         .timeout(Duration::from_secs(15))
         .call()
         .map_err(|error| match error {
+            ureq::Error::Status(403, response)
+                if response.header("X-RateLimit-Remaining") == Some("0") => {
+                    "GitHub API saatlik sorgu limiti dolu; Market sürümü daha sonra tekrar kontrol edilebilir.".into()
+                }
             ureq::Error::Status(404, _) => {
                 "Umay Market GitHub deposu veya yayınlanmış Release henüz yok.".into()
             }

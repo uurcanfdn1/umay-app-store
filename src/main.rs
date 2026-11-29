@@ -376,6 +376,50 @@ mod catalog_tests {
             .iter()
             .any(|app| app.id == "BlackmagicDesign.DaVinciResolve"));
     }
+
+    #[test]
+    fn all_builtin_catalog_apps_have_valid_embedded_png_icons() {
+        let apps = built_in();
+        for app in &apps {
+            let id = app.id.to_ascii_lowercase();
+            let png = crate::icon_assets::embedded_icon(&id)
+                .unwrap_or_else(|| panic!("missing real icon for {} ({})", app.name, app.id));
+            assert!(
+                png.starts_with(b"\x89PNG\r\n\x1a\n"),
+                "invalid PNG icon for {}",
+                app.id
+            );
+            let decoded = image::load_from_memory(png)
+                .unwrap_or_else(|error| panic!("cannot decode {} icon: {error}", app.id));
+            assert!(decoded.width() >= 16 && decoded.height() >= 16, "tiny icon for {}", app.id);
+        }
+        assert_eq!(apps.len(), 100);
+    }
+
+    #[test]
+    fn winss_has_distinct_valid_icon_instead_of_dock_icon() {
+        let winss = crate::icon_assets::embedded_icon(crate::github_apps::WINSS_ID)
+            .expect("WinSS needs its own embedded PNG icon");
+        let dock = crate::icon_assets::embedded_icon("github:uurcanfdn1/umay-dock")
+            .expect("Umay Dock icon must remain available");
+        assert_ne!(winss, dock, "WinSS must not reuse the Dock icon");
+        let decoded = image::load_from_memory(winss).expect("WinSS PNG must decode");
+        assert!(decoded.width() >= 128 && decoded.height() >= 128);
+    }
+
+    #[test]
+    fn winss_small_list_icon_is_antialiased_and_keeps_transparency() {
+        let original = crate::icon_assets::embedded_icon(crate::github_apps::WINSS_ID)
+            .expect("WinSS icon is embedded");
+        let small = super::make_winss_list_icon(original)
+            .expect("WinSS thumbnail must decode and be resized");
+        assert_eq!(small.size, [64, 64]);
+        assert_eq!(small.pixels[0].a(), 0, "corners must remain transparent");
+        assert_eq!(small.pixels[32 * 64 + 32].a(), 255, "icon background must stay opaque");
+        assert!(small.pixels.iter().any(|pixel| {
+            pixel.a() > 0 && pixel.a() < 255
+        }), "rounded corners should have smooth alpha edges");
+    }
 }
 
 mod winget {
@@ -734,6 +778,16 @@ mod winget {
             if line.trim().is_empty() {
                 continue;
             }
+            // Winget prints human-readable summaries after the table. These
+            // are not applications and must never become installable rows.
+            let summary = line.trim().to_ascii_lowercase();
+            if summary.contains("upgrades available.")
+                || summary.contains("upgrade available.")
+                || summary.contains("package(s) have version numbers that cannot be determined")
+                || summary.contains("packages have version numbers that cannot be determined")
+            {
+                break;
+            }
             let name = column(line, 0, Some(id_start));
             let id = column(line, id_start, Some(version_start));
             let version = column(line, version_start, version_end);
@@ -747,6 +801,9 @@ mod winget {
             } else {
                 None
             };
+            if has_available && available.is_none() {
+                continue;
+            }
             rows.push(PackageRow {
                 id,
                 name,
@@ -1072,9 +1129,27 @@ mod winget {
                 "-".repeat(header.len())
             );
             let rows = parse_rows(&output, true);
-            assert_eq!(rows.len(), 2);
+            assert_eq!(rows.len(), 1);
             assert_eq!(rows[0].available.as_deref(), Some("26.06"));
-            assert_eq!(rows[1].id, "MSIX\\AMD-Package_123");
+        }
+
+        #[test]
+        fn winget_upgrade_summary_is_not_an_application() {
+            let header = format!(
+                "{:<61}{:<28}{:<16}{:<16}{}",
+                "Name", "Id", "Version", "Available", "Source"
+            );
+            let app = format!(
+                "{:<61}{:<28}{:<16}{:<16}{}",
+                "App Installer", "Microsoft.AppInstaller", "1.29.379.0", "1.29.380", "winget"
+            );
+            let output = format!(
+                "{header}\n{}\n{app}\n5 upgrades available.\n1 package(s) have version numbers that cannot be determined. Use --include-unknown to see all results.\n",
+                "-".repeat(header.len())
+            );
+            let rows = parse_rows(&output, true);
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].name, "App Installer");
         }
 
         #[test]
@@ -1647,7 +1722,7 @@ impl UmayMarket {
         });
 
         refresh_inventory(event_sender.clone());
-        refresh_github(event_sender.clone());
+        refresh_github(event_sender.clone(), false);
         check_market_release(event_sender.clone());
         Self {
             self_release: None,
@@ -1772,15 +1847,13 @@ impl UmayMarket {
         // The Inno Setup uninstall key is authoritative for GitHub apps.
         // Winget may expose the same EXE under an unrelated package identifier.
         let local = github_apps::installed_versions();
-        self.installed.remove(github_apps::WINSS_ID);
-        self.updates.remove(github_apps::WINSS_ID);
         for spec in github_apps::APPS {
             let key = github_apps::id(spec).to_lowercase();
             self.installed.remove(&key);
             self.updates.remove(&key);
             if let Some(mut row) = local.get(&key).cloned() {
                 if let Some(release) = self.github_releases.get(&key) {
-                    if github_apps::newer(&release.version, &row.version) {
+                    if row.version != "Dock içinde" && github_apps::newer(&release.version, &row.version) {
                         row.available = Some(release.version.clone());
                         self.updates.insert(key.clone(), row.clone());
                     }
@@ -1788,24 +1861,10 @@ impl UmayMarket {
                 self.installed.insert(key, row);
             }
         }
-        if let Some(winss) = local.get(github_apps::WINSS_ID) {
-            self.installed.insert(github_apps::WINSS_ID.into(), winss.clone());
-        }
-        let palette = github_apps::APPS.iter().find(|spec| spec.repo == "umay-hizli-komut-paleti").expect("palette spec");
-        let palette_id = github_apps::id(palette).to_lowercase();
-        if local.contains_key(github_apps::WINSS_ID) && !self.installed.contains_key(&palette_id) {
-            self.installed.insert(palette_id.clone(), PackageRow {
-                id: github_apps::id(palette),
-                name: palette.name.into(),
-                version: "Dock içinde".into(),
-                available: None,
-            });
-        }
     }
 
     fn bundled(&self, id: &str) -> bool {
-        github_apps::is_winss(id)
-            || self.installed.get(&id.to_lowercase()).is_some_and(|row| row.version == "Dock içinde")
+        self.installed.get(&id.to_lowercase()).is_some_and(|row| row.version == "Dock içinde")
     }
 
     fn search_matches(&self) -> Vec<AppInfo> {
@@ -1859,7 +1918,9 @@ impl UmayMarket {
                     }
                 }
                 Event::GithubReleases { releases, errors } => {
-                    self.github_releases = releases;
+                    // Never discard previously validated releases if GitHub
+                    // temporarily returns 403 or a connection fails.
+                    self.github_releases.extend(releases);
                     self.github_errors = errors;
                     self.github_loading = false;
                     self.merge_github_inventory();
@@ -1981,7 +2042,7 @@ impl UmayMarket {
                     self.notice = Some((message.0, message.1, Instant::now()));
                     self.inventory_loading = true;
                     if github_apps::spec_for_id(&job.id).is_some() {
-                        refresh_github(self.event_sender.clone());
+                        refresh_github(self.event_sender.clone(), false);
                     }
                 }
             }
@@ -2105,8 +2166,7 @@ impl UmayMarket {
             return false;
         }
         if github_apps::spec_for_id(&app.id).is_some() {
-            return !self.github_loading
-                && self.github_releases.contains_key(&app.id.to_lowercase())
+            return self.github_releases.contains_key(&app.id.to_lowercase())
                 && !self.installed.contains_key(&app.id.to_lowercase())
                 && self.queued_action(&app.id).is_none();
         }
@@ -2137,14 +2197,7 @@ impl UmayMarket {
 
     fn action_for(&self, app: &AppInfo) -> (String, Option<Action>) {
         if self.bundled(&app.id) {
-            return (
-                if self.installed.contains_key(&app.id.to_lowercase()) {
-                    "Dock üzerinden yüklü"
-                } else {
-                    "Umay Dock gerekli"
-                }.to_owned(),
-                None,
-            );
+            return ("Yüklü (Dock içinde)".to_owned(), None);
         }
         if let Some(action) = self.queued_action(&app.id) {
             let loading = self
@@ -2170,11 +2223,14 @@ impl UmayMarket {
                 }
                 return ("Yüklü".to_owned(), None);
             }
-            if self.github_loading {
+            if self.github_loading && !self.github_releases.contains_key(&key) {
                 return ("Kontrol...".to_owned(), None);
             }
-            if self.github_errors.contains_key(&key) || !self.github_releases.contains_key(&key) {
-                return ("Kullanılamıyor".to_owned(), None);
+            if !self.github_releases.contains_key(&key) {
+                if self.github_errors.get(&key).is_some_and(|e| e.contains("yayınlanmış GitHub Release")) {
+                    return ("Release bulunamadı".to_owned(), None);
+                }
+                return ("GitHub erişilemiyor".to_owned(), None);
             }
             return ("Yükle".to_owned(), Some(Action::Install));
         }
@@ -2843,20 +2899,16 @@ impl UmayMarket {
                     egui::Button::new("↻  GitHub Sürümlerini Yenile").fill(card()),
                 ).clicked() {
                     self.github_loading = true;
-                    refresh_github(self.event_sender.clone());
+                    refresh_github(self.event_sender.clone(), true);
                 }
                 if self.github_loading {
                     ui.spinner();
                     ui.label("GitHub sürümleri denetleniyor...");
                 }
             });
-            if !self.github_errors.is_empty() {
+            if let Some(summary) = github_apps::error_summary(&self.github_errors) {
                 ui.add_space(10.0);
-                for app in github_apps::catalog_entries() {
-                    if let Some(error) = self.github_errors.get(&app.id.to_lowercase()) {
-                        ui.label(RichText::new(format!("{}: {}", app.name, error)).color(Color32::from_rgb(245, 153, 137)));
-                    }
-                }
+                ui.label(RichText::new(summary).color(Color32::from_rgb(245, 153, 137)));
             }
             ui.add_space(18.0);
         }
@@ -3056,10 +3108,14 @@ impl UmayMarket {
                     });
                     ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                         if ui.add_enabled(
-                            !self.self_checking && !self.self_installing,
+                            !self.self_checking && !self.self_installing && !self.github_loading && !self.inventory_loading,
                             egui::Button::new("↻  Güncellemeleri Denetle"),
                         ).clicked() {
                             self.check_market_update();
+                            self.github_loading = true;
+                            self.inventory_loading = true;
+                            refresh_github(self.event_sender.clone(), true);
+                            refresh_inventory(self.event_sender.clone());
                         }
                     });
                 });
@@ -3106,6 +3162,12 @@ impl UmayMarket {
                 ui.label(RichText::new("GitHub sürümleri kontrol ediliyor...").color(muted()));
             });
         }
+        if let Some(summary) = github_apps::error_summary(&self.github_errors) {
+            ui.label(RichText::new(summary).color(Color32::from_rgb(245, 153, 137)));
+        }
+        if let Some(error) = &self.inventory_error {
+            ui.label(RichText::new(error).color(Color32::from_rgb(245, 153, 137)));
+        }
         let update_ids: HashSet<_> = self.updates.keys().cloned().collect();
         let apps: Vec<_> = self
             .all_known()
@@ -3128,7 +3190,8 @@ impl UmayMarket {
             }
             ui.add_space(19.0);
             self.card_grid(ui, &apps);
-        } else if !self.inventory_loading && !self.github_loading {
+        } else if !self.inventory_loading && !self.github_loading
+            && self.github_errors.is_empty() && self.inventory_error.is_none() {
             empty_state(
                 ui,
                 "Her şey güncel!",
@@ -3666,9 +3729,9 @@ impl UmayMarket {
                 }
                 ui.separator();
                 if github_apps::is_winss(&app.id) {
-                    detail_row(ui, "Yükleme kaynağı", "Umay Dock bileşeni");
+                    detail_row(ui, "Yükleme kaynağı", "Bağımsız GitHub paketi veya Umay Dock");
                     ui.separator();
-                    detail_row(ui, "Kaynak depo", "github.com/uurcanfdn1/umay-dock");
+                    detail_row(ui, "Kaynak depo", "github.com/uurcanfdn1/umay-ekran-alinti-araci");
                 } else if let Some(spec) = github_apps::spec_for_id(&app.id) {
                     detail_row(ui, "Yükleme kaynağı", "GitHub Releases • SHA-256 doğrulamalı");
                     if let Some(release) = self.github_releases.get(&app.id.to_lowercase()) {
@@ -4051,9 +4114,9 @@ fn refresh_inventory(sender: Sender<Event>) {
     });
 }
 
-fn refresh_github(sender: Sender<Event>) {
+fn refresh_github(sender: Sender<Event>, force: bool) {
     std::thread::spawn(move || {
-        let (releases, errors) = github_apps::fetch_all();
+        let (releases, errors) = github_apps::fetch_all(force);
         let _ = sender.send(Event::GithubReleases { releases, errors });
     });
 }
@@ -4463,6 +4526,18 @@ fn load_embedded_icons(ctx: &egui::Context, catalog: &[AppInfo]) -> HashMap<Stri
         let Some(bytes) = icon_assets::embedded_icon(lookup_key) else {
             continue;
         };
+        // The WinSS icon contains thin, dashed capture-frame lines. Sampling
+        // its 256px artwork directly at ~40px makes these look jagged in the
+        // application list. Use a separately antialiased texture for small
+        // tiles while preserving the full-resolution icon on detail pages.
+        if github_apps::is_winss(&app.id) {
+            if let Some(small_icon) = make_winss_list_icon(bytes) {
+                icons.insert(
+                    WINSS_LIST_TEXTURE_KEY.to_owned(),
+                    ctx.load_texture("winss-list-64", small_icon, TextureOptions::LINEAR),
+                );
+            }
+        }
         let Ok(decoded) = image::load_from_memory(bytes) else {
             continue;
         };
@@ -4481,6 +4556,38 @@ fn load_embedded_icons(ctx: &egui::Context, catalog: &[AppInfo]) -> HashMap<Stri
     icons
 }
 
+const WINSS_LIST_TEXTURE_KEY: &str = "winss:small-list-texture";
+
+fn make_winss_list_icon(bytes: &[u8]) -> Option<ColorImage> {
+    let mut rgba = image::load_from_memory(bytes).ok()?.to_rgba8();
+    // Premultiply before resampling to avoid bright fringes at the transparent
+    // rounded corners; PNGs may store white RGB in completely clear pixels.
+    for pixel in rgba.pixels_mut() {
+        let alpha = pixel[3] as u16;
+        for channel in 0..3 {
+            pixel[channel] = ((pixel[channel] as u16 * alpha + 127) / 255) as u8;
+        }
+    }
+    let mut small = image::imageops::resize(
+        &rgba,
+        64,
+        64,
+        image::imageops::FilterType::Lanczos3,
+    );
+    for pixel in small.pixels_mut() {
+        let alpha = pixel[3] as u16;
+        for channel in 0..3 {
+            pixel[channel] = if alpha == 0 {
+                0
+            } else {
+                ((pixel[channel] as u32 * 255 + alpha as u32 / 2) / alpha as u32)
+                    .min(255) as u8
+            };
+        }
+    }
+    Some(ColorImage::from_rgba_unmultiplied([64, 64], small.as_raw()))
+}
+
 fn app_badge(ui: &mut egui::Ui, app: &AppInfo, size: f32, icons: &HashMap<String, TextureHandle>) {
     let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), Sense::hover());
     paint_app_icon(ui.painter(), app, rect, icons);
@@ -4492,6 +4599,19 @@ fn paint_app_icon(
     rect: egui::Rect,
     icons: &HashMap<String, TextureHandle>,
 ) {
+    if github_apps::is_winss(&app.id) && rect.width() <= 52.0 {
+        if let Some(icon) = icons.get(WINSS_LIST_TEXTURE_KEY) {
+            // The approved WinSS artwork already has its own rounded tile.
+            // Drawing a second pale frame and 9% padding shrank it visibly.
+            painter.image(
+                icon.id(),
+                rect,
+                egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0)),
+                Color32::WHITE,
+            );
+            return;
+        }
+    }
     if let Some(icon) = icons.get(&app.id.to_lowercase()) {
         let size = rect.width();
         // Real brand artwork already carries the brand's colours. Avoid

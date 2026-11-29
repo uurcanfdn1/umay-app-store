@@ -2,6 +2,8 @@ name: Release Umay Market
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
@@ -32,7 +34,22 @@ jobs:
           }
           "MARKET_VERSION=$version" >> $env:GITHUB_ENV
 
+      - name: Skip a version that is already published
+        id: release_check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release view "v$env:MARKET_VERSION" --repo "$env:GITHUB_REPOSITORY" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            "publish=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Umay Market v$env:MARKET_VERSION already published."
+          } else {
+            "publish=true" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Restore bundled icon resources
+        if: steps.release_check.outputs.publish == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -50,21 +67,30 @@ jobs:
           $expected = '6C6BC013553D9A642D43091CEADC0C9B3CE1AEB47D7541C657F5D7265E77E9E3'
           if ($actual -ne $expected) { throw "Bundled icon checksum mismatch: $actual" }
           Expand-Archive -LiteralPath $archive -DestinationPath 'assets' -Force
+          $overlay = 'assets/market-icons-overlay-v0.1.3.zip'
+          $overlayHash = (Get-FileHash -LiteralPath $overlay -Algorithm SHA256).Hash
+          $expectedOverlayHash = 'AD62BFAE388C21AD2A255D6BB26546EEFB5D8A243C94440D4BF5A4669F332EC7'
+          if ($overlayHash -ne $expectedOverlayHash) { throw "Icon overlay checksum mismatch: $overlayHash" }
+          Expand-Archive -LiteralPath $overlay -DestinationPath 'assets' -Force
           if (-not (Test-Path 'assets/umay-market.ico')) { throw 'Missing Windows app icon' }
 
       - name: Restore pinned screenshots
+        if: steps.release_check.outputs.publish == 'true'
         shell: pwsh
         run: python tools/restore_assets.py
 
       - name: Test release build
+        if: steps.release_check.outputs.publish == 'true'
         shell: pwsh
         run: cargo test --locked --release --target x86_64-pc-windows-msvc
 
       - name: Build release binary
+        if: steps.release_check.outputs.publish == 'true'
         shell: pwsh
         run: cargo build --locked --release --target x86_64-pc-windows-msvc
 
       - name: Package exe and checksums
+        if: steps.release_check.outputs.publish == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -75,12 +101,14 @@ jobs:
           "$hash  $name" | Out-File -FilePath dist/SHA256SUMS.txt -Encoding ascii
 
       - name: Upload build artifact
+        if: steps.release_check.outputs.publish == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Umay-Market-v${{ env.MARKET_VERSION }}
           path: dist/*
 
       - name: Create GitHub release
+        if: steps.release_check.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
