@@ -34,6 +34,13 @@ yayımlanırken:
    Market kurulum yapmayı reddeder. Release'den yalnızca EXE kullanılır,
    Setup.exe kendini güncellemek için kabul edilmez.
 
+GitHub Actions `.github/workflows/release.yml` akışı `vX.Y.Z` etiketleriyle
+otomatik çalışır. Yeni sürüm için `Cargo.toml` sürümünü artırıp eşleşen
+Git etiketini yayımlayın; Windows üzerinde test, derleme ve SHA-256 kontrollü
+GitHub Release yüklemesi yapılır. İstenirse Actions üzerinden manuel
+`workflow_dispatch` da kullanılabilir. Mevcut sürüme ait Release yeniden
+oluşturulmamalıdır.
+
 Eski sürümlere otomatik geçiş yapılmaz. Güncelleme uygulama kapalıyken uygulanır;
 aynı klasörde ikinci Market kurulumu bırakılmaz.
 
@@ -140,6 +147,15 @@ aynı klasörde ikinci Market kurulumu bırakılmaz.
 ## Kaynak koddan derleme
 
 Rust MSVC araç zinciri ve Visual Studio C++ Build Tools kurulu Windows bilgisayarda proje klasöründe şu komutu çalıştırın:
+
+GitHub kaynak arşivinde ikili ikonlar `assets/market-assets.part1`–
+`part4` parçaları içinde bulunur. Derlemeden önce parçaları sırayla
+`assets/market-assets.zip` olarak birleştirip SHA-256 değerini
+`6C6BC013553D9A642D43091CEADC0C9B3CE1AEB47D7541C657F5D7265E77E9E3`
+ile karşılaştırın ve ZIP'i `assets` klasörüne açın. Ardından
+`python tools/restore_assets.py` komutu 95 ekran görüntüsünü
+`assets/screenshots/sources.json` içindeki özgün HTTPS kaynaklarından
+geri yükler. GitHub Actions bu adımları otomatik uygular.
 
     cargo +stable-x86_64-pc-windows-msvc build --release
 
