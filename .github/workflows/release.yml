@@ -114,4 +114,4 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release create "v$env:MARKET_VERSION" "dist/Umay-Market-v$env:MARKET_VERSION.exe" "dist/SHA256SUMS.txt" --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "Umay Market v$env:MARKET_VERSION" --notes "Umay Market v$env:MARKET_VERSION — Windows 10/11, Winget, GitHub uygulamaları ve güvenli GitHub tabanlı otomatik güncelleme." --latest
+          gh release create "v$env:MARKET_VERSION" "dist/Umay-Market-v$env:MARKET_VERSION.exe" "dist/SHA256SUMS.txt" --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "Umay Market v$env:MARKET_VERSION" --notes "Umay Market v$env:MARKET_VERSION — sürüm numaralı resmî EXE dosyalarında ve Windows'un (1) eklediği indirme adlarında otomatik güncelleme düzeltildi. v0.1.1-v0.1.3 kullananlar güncelleyici hata verirse uygulamayı kapatıp mevcut EXE adını Umay Market.exe olarak değiştirerek yeniden güncelleyebilir veya bu Release EXE'sini doğrudan indirebilir." --latest

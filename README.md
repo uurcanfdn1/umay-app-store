@@ -4,11 +4,11 @@ Windows 10/11 için Rust + eframe/egui ile hazırlanmış hafif bir masaüstü u
 
 ## Kullanım
 
-Umay Market.exe dosyasını çalıştırın. Kurulum gerektirmeyen bu sürüm, uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen kurulumlarda Windows onayı gerekebilir.
+`Umay Market.exe` veya GitHub'dan indirilen sürüm numaralı `Umay-Market-v0.1.4.exe` dosyasını çalıştırın. Aynı dosya tekrar indirilip Windows tarafından `(1)` gibi bir son ek eklense de otomatik güncelleme çalışır. Kurulum gerektirmeyen bu sürüm, uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen kurulumlarda Windows onayı gerekebilir.
 
 ## Özellikler
 
-- **Umay Market kendini güncelleyebilir (v0.1.1):** Güncellemeler ekranında
+- **Umay Market kendini güncelleyebilir:** Güncellemeler ekranında
   **Güncellemeleri Denetle** düğmesi Market'in kendi GitHub Release sürümünü
   sorgular. Daha yüksek sürüm bulunursa **Market'i Güncelle** görünür. EXE
   yalnızca resmi `uurcanfdn1/umay-app-store` GitHub deposundan indirilir ve
@@ -24,22 +24,29 @@ Bu depo ve bir GitHub Release oluşturulmadan uygulama güncelleme indirmez;
 ekranda bağlantı/yayın bulunamadı açıklaması gösterir. Yeni bir sürüm
 yayımlanırken:
 
-1. `Cargo.toml` içindeki `version` değerini artırın (örneğin `0.1.3`).
+1. `Cargo.toml` içindeki `version` değerini artırın (örneğin `0.1.4`).
 2. `cargo +stable-x86_64-pc-windows-msvc build --release` ile yeni EXE'yi
-   derleyin ve **`Umay-Market-v0.1.3.exe`** olarak paketleyin.
-3. GitHub Releases üzerinde eşleşen **`v0.1.3`** etiketini kullanın; EXE
+   derleyin ve **`Umay-Market-v0.1.4.exe`** olarak paketleyin.
+3. GitHub Releases üzerinde eşleşen **`v0.1.4`** etiketini kullanın; EXE
    dosyasını Release'e yükleyin. Release taslak veya prerelease olmamalıdır.
 4. Release `assets[].digest` alanının `sha256:...` biçiminde gerçek dosyanın
    SHA-256 değeriyle yayınlandığını doğrulayın. Eksik veya hatalı özet için
    Market kurulum yapmayı reddeder. Release'den yalnızca EXE kullanılır,
    Setup.exe kendini güncellemek için kabul edilmez.
 
-GitHub Actions `.github/workflows/release.yml` akışı `vX.Y.Z` etiketleriyle
-otomatik çalışır. Yeni sürüm için `Cargo.toml` sürümünü artırıp eşleşen
-Git etiketini yayımlayın; Windows üzerinde test, derleme ve SHA-256 kontrollü
+GitHub Actions `.github/workflows/release.yml` akışı `main` dalına yapılan
+gönderimlerde otomatik çalışır. Yeni sürüm için `Cargo.toml` sürümünü artırıp
+güncel kaynakları `main` dalına gönderin; Windows üzerinde test, derleme ve SHA-256 kontrollü
 GitHub Release yüklemesi yapılır. İstenirse Actions üzerinden manuel
 `workflow_dispatch` da kullanılabilir. Mevcut sürüme ait Release yeniden
 oluşturulmamalıdır.
+
+**v0.1.1–v0.1.3 sürümünden geçiş:** Önceki güncelleyici yalnızca `Umay Market.exe`
+ve `umay-market.exe` dosya adlarını kabul ediyordu. GitHub'dan indirilen
+`Umay-Market-v0.1.1.exe` gibi sürümlü dosya adlarında güncelleme engelleniyordu.
+Eski sürümü kapatıp dosyanın adını `Umay Market.exe` yaparak uygulama içinden
+güncellemek veya son Release EXE'sini doğrudan indirmek mümkündür. v0.1.4
+sonrası sürümlü ve tekrarlı indirme dosya adları da güncellenebilir.
 
 Eski sürümlere otomatik geçiş yapılmaz. Güncelleme uygulama kapalıyken uygulanır;
 aynı klasörde ikinci Market kurulumu bırakılmaz.

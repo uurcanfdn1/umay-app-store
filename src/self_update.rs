@@ -135,7 +135,7 @@ pub fn prepare(release: &Release, mut progress: impl FnMut(String)) -> Result<()
     let target = std::env::current_exe()
         .map_err(|e| format!("Market uygulama konumu bulunamadı: {e}"))?;
     if !is_market_exe(&target) {
-        return Err("Market yalnızca resmi Umay Market.exe dosyasını güncelleyebilir.".into());
+        return Err("Market dosyasının adı tanınmıyor. Resmi Umay-Market-vX.Y.Z.exe veya Umay Market.exe adını kullanın.".into());
     }
     let directory = stage_directory()?;
     let result = (|| {
@@ -198,9 +198,32 @@ pub fn prepare(_release: &Release, _progress: impl FnMut(String)) -> Result<(), 
 }
 
 fn is_market_exe(path: &Path) -> bool {
-    path.file_name().and_then(|name| name.to_str())
-        .is_some_and(|name| name.eq_ignore_ascii_case("Umay Market.exe")
-            || name.eq_ignore_ascii_case("umay-market.exe"))
+    let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+        return false;
+    };
+    let lower = name.to_ascii_lowercase();
+    let Some(stem) = lower.strip_suffix(".exe") else {
+        return false;
+    };
+    // Browsers append " (1)", " (2)", etc. when a file is downloaded again.
+    // Recognize official release names even when they have that suffix.
+    let stem = if let Some(without_closing) = stem.strip_suffix(')') {
+        let Some((base, duplicate)) = without_closing.rsplit_once(" (") else {
+            return false;
+        };
+        if duplicate.is_empty() || duplicate.len() > 3
+            || !duplicate.bytes().all(|c| c.is_ascii_digit())
+            || duplicate.bytes().all(|c| c == b'0')
+        {
+            return false;
+        }
+        base
+    } else {
+        stem
+    };
+    stem == "umay market"
+        || stem == "umay-market"
+        || stem.strip_prefix("umay-market-v").is_some_and(allowed_version)
 }
 
 /// Called before creating any GUI windows. Only the temporary helper receives
@@ -327,6 +350,14 @@ mod tests {
         assert!(!allowed_version("v1.2.3/evil"));
         assert!(!allowed_version("latest"));
         assert!(is_market_exe(Path::new("D:/apps/Umay Market.exe")));
+        assert!(is_market_exe(Path::new("D:/apps/umay-market.EXE")));
+        assert!(is_market_exe(Path::new("D:/downloads/Umay-Market-v0.1.1.exe")));
+        assert!(is_market_exe(Path::new("D:/downloads/Umay-Market-v0.1.3 (2).exe")));
+        assert!(is_market_exe(Path::new("D:/downloads/Umay Market (1).exe")));
+        assert!(!is_market_exe(Path::new("D:/apps/Umay-Market-v0.1.exe")));
+        assert!(!is_market_exe(Path::new("D:/apps/Umay-Market-v0.1.1-hack.exe")));
+        assert!(!is_market_exe(Path::new("D:/apps/Umay-Market-v0.1.1 (x).exe")));
+        assert!(!is_market_exe(Path::new("D:/apps/Umay-Market-v0.1.1.exe.bak")));
         assert!(!is_market_exe(Path::new("D:/apps/Other.exe")));
     }
     #[test]
