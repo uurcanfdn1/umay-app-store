@@ -1,5 +1,6 @@
-//! Portable Umay Market self-updates. A verified GitHub Release EXE replaces
-//! the existing EXE only after its original process exits.
+//! Umay Market self-updates. Verified GitHub Release Setup executables are
+//! installed after the running Market exits; older portable releases remain
+//! supported for compatibility.
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
@@ -19,6 +20,7 @@ pub struct Release {
     pub url: String,
     pub sha256: String,
     pub size: u64,
+    pub installer: bool,
 }
 
 pub fn newer(version: &str) -> bool {
@@ -37,6 +39,13 @@ fn allowed_asset(name: &str, version: &str) -> bool {
     lower == "umay-market.exe"
         || lower == "umay market.exe"
         || lower == format!("umay-market-v{}.exe", version.trim_start_matches(['v', 'V']))
+        || lower == format!("umay-market-v{}-setup.exe", version.trim_start_matches(['v', 'V']))
+}
+
+fn is_setup_asset(name: &str, version: &str) -> bool {
+    name.eq_ignore_ascii_case(&format!(
+        "Umay-Market-v{}-Setup.exe", version.trim_start_matches(['v', 'V'])
+    ))
 }
 
 fn parse_release(json: &Value) -> Result<Release, String> {
@@ -48,9 +57,12 @@ fn parse_release(json: &Value) -> Result<Release, String> {
         return Err("Kararlı bir Market sürümü henüz yayınlanmamış.".into());
     }
     let assets = json["assets"].as_array().ok_or("GitHub dosya listesi yok.")?;
+    // Prefer the installer when both historical portable and Setup assets exist.
     let asset = assets.iter().find(|asset| {
+        asset["name"].as_str().is_some_and(|name| is_setup_asset(name, tag))
+    }).or_else(|| assets.iter().find(|asset| {
         asset["name"].as_str().is_some_and(|name| allowed_asset(name, tag))
-    }).ok_or("Bu Release içinde Umay-Market-vX.Y.Z.exe bulunamadı.")?;
+    })).ok_or("Release içinde resmi Umay Market Setup veya EXE bulunamadı.")?;
     let name = asset["name"].as_str().unwrap();
     let url = asset["browser_download_url"].as_str().ok_or("İndirme adresi yok.")?;
     // Exact match prevents unrelated hosts, URL parameters and path traversal.
@@ -72,6 +84,7 @@ fn parse_release(json: &Value) -> Result<Release, String> {
         url: url.to_owned(),
         sha256: sha256.to_ascii_lowercase(),
         size,
+        installer: is_setup_asset(name, tag),
     })
 }
 
@@ -139,7 +152,11 @@ pub fn prepare(release: &Release, mut progress: impl FnMut(String)) -> Result<()
     }
     let directory = stage_directory()?;
     let result = (|| {
-        let staged = directory.join("new-market.exe");
+        let staged = directory.join(if release.installer {
+            "new-market-setup.exe"
+        } else {
+            "new-market.exe"
+        });
         let helper = directory.join("UmayMarketUpdater.exe");
         progress("GitHub'dan yeni Market sürümü indiriliyor...".into());
         let response = ureq::get(&release.url)
@@ -257,8 +274,11 @@ pub fn handle_helper_args() -> Option<i32> {
 
 #[cfg(windows)]
 fn apply_helper(parent_pid: &str, staged: &Path, target: &Path, sha256: &str) -> Result<(), String> {
-    let _pid: u32 = parent_pid.parse().map_err(|_| "Geçersiz ana süreç kimliği.")?;
-    if !is_market_exe(target) || staged.file_name().and_then(|n| n.to_str()) != Some("new-market.exe") {
+    let pid: u32 = parent_pid.parse().map_err(|_| "Geçersiz ana süreç kimliği.")?;
+    let staged_name = staged.file_name().and_then(|n| n.to_str());
+    if !is_market_exe(target)
+        || !matches!(staged_name, Some("new-market.exe" | "new-market-setup.exe"))
+    {
         return Err("Güncelleme hedefi geçersiz.".into());
     }
     let helper = std::env::current_exe().map_err(|e| e.to_string())?;
@@ -266,6 +286,9 @@ fn apply_helper(parent_pid: &str, staged: &Path, target: &Path, sha256: &str) ->
         return Err("Güncelleme kaynağı geçersiz.".into());
     }
     verified_file(staged, sha256)?;
+    if staged_name == Some("new-market-setup.exe") {
+        return apply_setup_helper(pid, staged);
+    }
     let base = target.parent().ok_or("Market klasörü bulunamadı.")?;
     let pid = std::process::id();
     let replacement = base.join(format!("UmayMarket-{pid}.new.exe"));
@@ -310,6 +333,49 @@ fn apply_helper(parent_pid: &str, staged: &Path, target: &Path, sha256: &str) ->
     }
 }
 
+/// Install a verified Inno Setup package without replacing a running EXE.
+/// The portable file (if any) remains untouched. The installed copy is then
+/// opened from the fixed per-user installation directory.
+#[cfg(windows)]
+fn apply_setup_helper(parent_pid: u32, setup: &Path) -> Result<(), String> {
+    use sysinfo::{Pid, ProcessesToUpdate, System};
+    let parent = Pid::from_u32(parent_pid);
+    let mut system = System::new();
+    let mut stopped = false;
+    for _ in 0..160 {
+        system.refresh_processes(ProcessesToUpdate::Some(&[parent]), true);
+        if system.process(parent).is_none() {
+            stopped = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    if !stopped {
+        return Err("Market kapatılmadığı için kurulum başlatılmadı.".into());
+    }
+
+    let status = std::process::Command::new(setup)
+        .args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"])
+        .status()
+        .map_err(|e| format!("Market Setup başlatılamadı: {e}"))?;
+    if !status.success() {
+        return Err(format!("Market Setup başarısız oldu: {status}"));
+    }
+    let local = std::env::var_os("LOCALAPPDATA")
+        .ok_or("Windows kullanıcı kurulum klasörü bulunamadı.")?;
+    let installed = PathBuf::from(local)
+        .join("Programs").join("Umay").join("Market").join("Umay Market.exe");
+    if !installed.is_file() {
+        return Err("Setup tamamlandı ama kurulan Market dosyası bulunamadı.".into());
+    }
+    std::process::Command::new(&installed)
+        .current_dir(installed.parent().ok_or("Market kurulum dizini yok.")?)
+        .spawn()
+        .map_err(|e| format!("Kurulan Market başlatılamadı: {e}"))?;
+    let _ = fs::remove_file(setup);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -328,6 +394,14 @@ mod tests {
     fn accepts_only_expected_release_binary_and_sha256() {
         let valid = fixture();
         assert_eq!(parse_release(&valid).unwrap().version, "v0.1.2");
+        assert!(!parse_release(&valid).unwrap().installer);
+        let mut installer = valid.clone();
+        installer["assets"][0]["name"] = "Umay-Market-v0.1.2-Setup.exe".into();
+        installer["assets"][0]["browser_download_url"] = "https://github.com/uurcanfdn1/umay-app-store/releases/download/v0.1.2/Umay-Market-v0.1.2-Setup.exe".into();
+        assert!(parse_release(&installer).unwrap().installer);
+        let mut both = valid.clone();
+        both["assets"].as_array_mut().unwrap().push(installer["assets"][0].clone());
+        assert!(parse_release(&both).unwrap().installer);
         let mut bad = valid.clone();
         bad["assets"][0]["browser_download_url"] = "https://evil.example/app.exe".into();
         assert!(parse_release(&bad).is_err());

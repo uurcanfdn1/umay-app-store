@@ -32,7 +32,7 @@ jobs:
           }
           "MARKET_VERSION=$version" >> $env:GITHUB_ENV
 
-      - name: Skip a version that is already published
+      - name: Decide whether to publish or migrate Setup
         id: release_check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,10 +42,21 @@ jobs:
           $releases = gh release list --repo "$env:GITHUB_REPOSITORY" --limit 100 --json tagName | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'GitHub Releases list could not be read.' }
           if (@($releases | Where-Object { $_.tagName -eq "v$env:MARKET_VERSION" }).Count -gt 0) {
-            "publish=false" >> $env:GITHUB_OUTPUT
-            Write-Host "Umay Market v$env:MARKET_VERSION already published."
+            $details = gh release view "v$env:MARKET_VERSION" --repo "$env:GITHUB_REPOSITORY" --json assets | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw 'Could not inspect existing Release assets.' }
+            $setupName = "Umay-Market-v$env:MARKET_VERSION-Setup.exe"
+            if (@($details.assets | Where-Object { $_.name -eq $setupName }).Count -gt 0) {
+              "publish=false" >> $env:GITHUB_OUTPUT
+              "replace=false" >> $env:GITHUB_OUTPUT
+              Write-Host "Setup asset already exists for v$env:MARKET_VERSION."
+            } else {
+              "publish=true" >> $env:GITHUB_OUTPUT
+              "replace=true" >> $env:GITHUB_OUTPUT
+              Write-Host "Convert existing v$env:MARKET_VERSION Release from portable EXE to Setup."
+            }
           } else {
             "publish=true" >> $env:GITHUB_OUTPUT
+            "replace=false" >> $env:GITHUB_OUTPUT
           }
 
       - name: Restore bundled icon resources
@@ -89,14 +100,29 @@ jobs:
         shell: pwsh
         run: cargo build --locked --release --target x86_64-pc-windows-msvc
 
-      - name: Package exe and checksums
+      - name: Install Inno Setup compiler
+        if: steps.release_check.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed.' }
+          }
+          if (-not (Test-Path -LiteralPath $compiler)) { throw 'ISCC.exe not found.' }
+          "INNO_COMPILER=$compiler" >> $env:GITHUB_ENV
+
+      - name: Package Setup installer and checksums
         if: steps.release_check.outputs.publish == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          $name = "Umay-Market-v$env:MARKET_VERSION.exe"
-          Copy-Item "target/x86_64-pc-windows-msvc/release/umay-market.exe" "dist/$name"
+          & $env:INNO_COMPILER "/DMyAppVersion=$env:MARKET_VERSION" 'installer/setup.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+          $name = "Umay-Market-v$env:MARKET_VERSION-Setup.exe"
+          if (-not (Test-Path -LiteralPath "dist/$name")) { throw "Installer missing: $name" }
           $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Out-File -FilePath dist/SHA256SUMS.txt -Encoding ascii
 
@@ -105,13 +131,37 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Umay-Market-v${{ env.MARKET_VERSION }}
-          path: dist/*
+          path: |
+            dist/Umay-Market-v${{ env.MARKET_VERSION }}-Setup.exe
+            dist/SHA256SUMS.txt
 
-      - name: Create GitHub release
+      - name: Publish Setup and retire portable EXE
         if: steps.release_check.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release create "v$env:MARKET_VERSION" "dist/Umay-Market-v$env:MARKET_VERSION.exe" "dist/SHA256SUMS.txt" --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "Umay Market v$env:MARKET_VERSION" --notes "Umay Market v$env:MARKET_VERSION — sürüm numaralı resmî EXE dosyalarında ve Windows'un (1) eklediği indirme adlarında otomatik güncelleme düzeltildi. v0.1.1-v0.1.3 kullananlar güncelleyici hata verirse uygulamayı kapatıp mevcut EXE adını Umay Market.exe olarak değiştirerek yeniden güncelleyebilir veya bu Release EXE'sini doğrudan indirebilir." --latest
+          $tag = "v$env:MARKET_VERSION"
+          $setup = "Umay-Market-v$env:MARKET_VERSION-Setup.exe"
+          $notes = 'Windows 10/11 x64 icin kurulum sihirbazli Umay Market. Setup Programlar klasorune kurar, Baslat menusu ve masaustu kisayolu olusturur ve kaldirma secenegi ekler. Onceki v0.1.1-v0.1.4 tasinabilir surumlerinde yeni Setup dosyasina otomatik gecis desteklenmez; bir kez Setup calistirin. Bundan sonraki kurulu Market surumleri resmi SHA-256 dogrulanmis Setup paketleriyle guncellenir.'
+          if ('${{ steps.release_check.outputs.replace }}' -eq 'true') {
+            # Never remove the existing EXE until the installer is safely uploaded.
+            gh release upload $tag "dist/$setup" --repo "$env:GITHUB_REPOSITORY"
+            if ($LASTEXITCODE -ne 0) { throw 'Setup upload failed; old EXE was preserved.' }
+            gh release upload $tag 'dist/SHA256SUMS.txt' --clobber --repo "$env:GITHUB_REPOSITORY"
+            if ($LASTEXITCODE -ne 0) { throw 'Checksum update failed; old EXE was preserved.' }
+            $assets = gh release view $tag --repo "$env:GITHUB_REPOSITORY" --json assets | ConvertFrom-Json
+            $uploaded = @($assets.assets | Where-Object { $_.name -eq $setup -and $_.size -gt 0 })
+            if ($LASTEXITCODE -ne 0 -or $uploaded.Count -ne 1) { throw 'New Setup asset could not be verified; old EXE preserved.' }
+            $old = "Umay-Market-v$env:MARKET_VERSION.exe"
+            if (@($assets.assets | Where-Object { $_.name -eq $old }).Count -gt 0) {
+              gh release delete-asset $tag $old --repo "$env:GITHUB_REPOSITORY" -y
+              if ($LASTEXITCODE -ne 0) { throw 'Old portable EXE removal failed.' }
+            }
+            gh release edit $tag --repo "$env:GITHUB_REPOSITORY" --notes "$notes" --latest
+            if ($LASTEXITCODE -ne 0) { throw 'Release notes update failed.' }
+          } else {
+            gh release create $tag "dist/$setup" 'dist/SHA256SUMS.txt' --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "Umay Market $tag" --notes "$notes" --latest
+            if ($LASTEXITCODE -ne 0) { throw 'Release creation failed.' }
+          }

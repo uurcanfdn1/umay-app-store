@@ -4,18 +4,17 @@ Windows 10/11 için Rust + eframe/egui ile hazırlanmış hafif bir masaüstü u
 
 ## Kullanım
 
-`Umay Market.exe` veya GitHub'dan indirilen sürüm numaralı `Umay-Market-v0.1.4.exe` dosyasını çalıştırın. Aynı dosya tekrar indirilip Windows tarafından `(1)` gibi bir son ek eklense de otomatik güncelleme çalışır. Kurulum gerektirmeyen bu sürüm, uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen kurulumlarda Windows onayı gerekebilir.
+GitHub Releases sayfasından `Umay-Market-v0.1.4-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
 
 ## Özellikler
 
 - **Umay Market kendini güncelleyebilir:** Güncellemeler ekranında
   **Güncellemeleri Denetle** düğmesi Market'in kendi GitHub Release sürümünü
-  sorgular. Daha yüksek sürüm bulunursa **Market'i Güncelle** görünür. EXE
+  sorgular. Daha yüksek sürüm bulunursa **Market'i Güncelle** görünür. Setup
   yalnızca resmi `uurcanfdn1/umay-app-store` GitHub deposundan indirilir ve
   GitHub Release dosya boyutu ile SHA-256 `digest` alanı doğrulanır. Market
-  kapandığında geçici yardımcı süreç EXE'yi aynı konumda değiştirir ve yeni
-  sürümü açar; başarısız dosya değiştirme veya açma işleminde önceki dosya geri
-  konur. Tema ve kullanıcı ayarları değiştirilmez.
+  kapandığında geçici yardımcı süreç Inno Setup paketini kurar ve kurulu
+  uygulamayı yeniden açar. Tema ve kullanıcı ayarları korunur.
 
 ### Market'in GitHub'dan kendi güncellemesini alabilmesi
 
@@ -24,15 +23,14 @@ Bu depo ve bir GitHub Release oluşturulmadan uygulama güncelleme indirmez;
 ekranda bağlantı/yayın bulunamadı açıklaması gösterir. Yeni bir sürüm
 yayımlanırken:
 
-1. `Cargo.toml` içindeki `version` değerini artırın (örneğin `0.1.4`).
-2. `cargo +stable-x86_64-pc-windows-msvc build --release` ile yeni EXE'yi
-   derleyin ve **`Umay-Market-v0.1.4.exe`** olarak paketleyin.
-3. GitHub Releases üzerinde eşleşen **`v0.1.4`** etiketini kullanın; EXE
+1. `Cargo.toml` içindeki `version` değerini artırın.
+2. Windows üzerinde `cargo build --release --target x86_64-pc-windows-msvc` komutuyla uygulamayı derleyin, ardından Inno Setup `installer/setup.iss` dosyasından **`Umay-Market-vX.Y.Z-Setup.exe`** paketini oluşturun.
+3. GitHub Releases üzerinde eşleşen `vX.Y.Z` etiketini kullanın; **Setup**
    dosyasını Release'e yükleyin. Release taslak veya prerelease olmamalıdır.
 4. Release `assets[].digest` alanının `sha256:...` biçiminde gerçek dosyanın
    SHA-256 değeriyle yayınlandığını doğrulayın. Eksik veya hatalı özet için
-   Market kurulum yapmayı reddeder. Release'den yalnızca EXE kullanılır,
-   Setup.exe kendini güncellemek için kabul edilmez.
+   Market kurulum yapmayı reddeder. Güncel sürüm Setup dosyasını tercih eder;
+   tarihsel taşınabilir EXE varlıklarını da geriye dönük tanır.
 
 GitHub Actions `.github/workflows/release.yml` akışı `main` dalına yapılan
 gönderimlerde otomatik çalışır. Yeni sürüm için `Cargo.toml` sürümünü artırıp
@@ -41,15 +39,16 @@ GitHub Release yüklemesi yapılır. İstenirse Actions üzerinden manuel
 `workflow_dispatch` da kullanılabilir. Mevcut sürüme ait Release yeniden
 oluşturulmamalıdır.
 
-**v0.1.1–v0.1.3 sürümünden geçiş:** Önceki güncelleyici yalnızca `Umay Market.exe`
-ve `umay-market.exe` dosya adlarını kabul ediyordu. GitHub'dan indirilen
-`Umay-Market-v0.1.1.exe` gibi sürümlü dosya adlarında güncelleme engelleniyordu.
-Eski sürümü kapatıp dosyanın adını `Umay Market.exe` yaparak uygulama içinden
-güncellemek veya son Release EXE'sini doğrudan indirmek mümkündür. v0.1.4
-sonrası sürümlü ve tekrarlı indirme dosya adları da güncellenebilir.
+**Taşınabilir eski sürümlerden geçiş:** v0.1.1–v0.1.4 taşınabilir EXE sürümlerinin
+güncelleyicisi yalnızca taşınabilir EXE varlığıyla çalışır. v0.1.4 Release artık
+yalnızca Setup sunduğu için bu kullanıcıların son Setup dosyasını **bir kez
+doğrudan indirip kurması gerekir**; eski uygulamanın içindeki güncelleme düğmesi
+Setup'a geçiş yapamaz. Yeni kurulu Market gelecek Setup sürümlerini doğrulayarak
+kurabilir. Eski taşınabilir EXE dosyaları kullanıcı tarafından gerektiğinde silinebilir;
+Setup bunları kullanıcı onayı olmadan silmez.
 
-Eski sürümlere otomatik geçiş yapılmaz. Güncelleme uygulama kapalıyken uygulanır;
-aynı klasörde ikinci Market kurulumu bırakılmaz.
+Eski sürümlere otomatik geçiş yapılmaz. Kurulu Market aynı kullanıcı klasöründe
+güncellenir ve Başlat menüsü/masaüstü kısayolları mevcut sürümü açar.
 
 - Deepin tasarımlı açık/koyu tema ve 100 hazır, doğrulanmış Winget uygulaması.
 - Sol menünün ilk kategori sırasında **Umay Uygulamaları** yer alır. Bağlı
@@ -176,9 +175,9 @@ ile karşılaştırın ve ZIP'i `assets` klasörüne açın. Ardından
 `assets/screenshots/sources.json` içindeki özgün HTTPS kaynaklarından
 geri yükler. GitHub Actions bu adımları otomatik uygular.
 
-    cargo +stable-x86_64-pc-windows-msvc build --release
+    cargo +stable-x86_64-pc-windows-msvc build --locked --release --target x86_64-pc-windows-msvc
 
-Derlenen dosya target\release\umay-market.exe konumunda bulunur. Son sürümün tek EXE dosyasını proje kökünde tutmak için bu dosyayı Umay Market.exe adıyla kopyalayabilirsiniz. Test için:
+Derlenen dosya `target\x86_64-pc-windows-msvc\release\umay-market.exe` konumunda bulunur. Kurulum için Inno Setup 6 yüklü Windows bilgisayarda `ISCC.exe installer\setup.iss` komutu kullanılır. Oluşan Setup `dist` klasöründedir. Test için:
 
     cargo +stable-x86_64-pc-windows-msvc test --release
 
@@ -188,8 +187,9 @@ Paket ID'lerini yeniden kontrol etmek için (Winget kaynaklarına internet eriş
 
     python tools/verify_catalog.py
 
-Eski derleme önbelleği proje klasöründe tutulmaz. Gerekirse cargo build
-yeniden oluşturur. Güncel tek çalıştırılabilir dosya Umay Market.exe'dir.
+Eski derleme önbelleği ve kaynaklar gerektiğinde `cargo build` ile yeniden oluşturulur.
+Dağıtılan çalıştırılabilir dosya Setup'tır; kullanıcı kurulumunda uygulama adı
+`Umay Market.exe` olarak sabit tutulur.
 
 ## İkon kaynakları
 
