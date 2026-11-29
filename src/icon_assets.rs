@@ -3,7 +3,7 @@ pub fn embedded_icon(id: &str) -> Option<&'static [u8]> {
     match id {
         // GitHub Releases catalog: embedded official Umay artwork.
         "github:uurcanfdn1/umay-dock" => Some(include_bytes!("../assets/icons/umay.dock.png")),
-        "bundled:umay-dock/winss" => Some(include_bytes!("../assets/icons/umay.dock.png")),
+        "bundled:umay-dock/winss" => Some(include_bytes!("../assets/icons/umay.winss.png")),
         "github:uurcanfdn1/umay-hesap-makinesi" => Some(include_bytes!("../assets/icons/umay.hesap-makinesi.png")),
         "github:uurcanfdn1/umay-hizli-komut-paleti" => Some(include_bytes!("../assets/icons/umay.hizli-komut-paleti.png")),
         "github:uurcanfdn1/umay-not-defteri" => Some(include_bytes!("../assets/icons/umay.not-defteri.png")),

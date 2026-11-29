@@ -92,6 +92,7 @@ FULL_COLOR_SLUGS = {
 # GitHub apps have their own official artwork; keep these entries when the
 # generated Rust icon table is refreshed.
 UMAY_ARTWORK = {
+    "bundled:umay-dock/winss": "umay.winss.png",
     "github:uurcanfdn1/umay-hesap-makinesi": "umay.hesap-makinesi.png",
     "github:uurcanfdn1/umay-hizli-komut-paleti": "umay.hizli-komut-paleti.png",
     "github:uurcanfdn1/umay-not-defteri": "umay.not-defteri.png",
