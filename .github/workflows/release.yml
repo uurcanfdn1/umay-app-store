@@ -1,0 +1,81 @@
+name: Release Umay Market
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Restore bundled icon resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $PWD 'assets/market-assets.zip'
+          $output = [IO.File]::Create($archive)
+          try {
+            foreach ($part in 1..4) {
+              $inputStream = [IO.File]::OpenRead((Join-Path $PWD "assets/market-assets.part$part"))
+              try { $inputStream.CopyTo($output) }
+              finally { $inputStream.Dispose() }
+            }
+          }
+          finally { $output.Dispose() }
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
+          $expected = '6C6BC013553D9A642D43091CEADC0C9B3CE1AEB47D7541C657F5D7265E77E9E3'
+          if ($actual -ne $expected) { throw "Bundled icon checksum mismatch: $actual" }
+          Expand-Archive -LiteralPath $archive -DestinationPath 'assets' -Force
+          if (-not (Test-Path 'assets/umay-market.ico')) { throw 'Missing Windows app icon' }
+
+      - name: Restore pinned screenshots
+        shell: pwsh
+        run: python tools/restore_assets.py
+
+      - name: Test release build
+        shell: pwsh
+        run: cargo test --locked --release --target x86_64-pc-windows-msvc
+
+      - name: Build release binary
+        shell: pwsh
+        run: cargo build --locked --release --target x86_64-pc-windows-msvc
+
+      - name: Package exe and checksums
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          if ($version -ne '0.1.1') { throw "Unexpected Market version $version" }
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $name = "Umay-Market-v$version.exe"
+          Copy-Item "target/x86_64-pc-windows-msvc/release/umay-market.exe" "dist/$name"
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Out-File -FilePath dist/SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Umay-Market-v0.1.1
+          path: dist/*
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release create v0.1.1 "dist/Umay-Market-v0.1.1.exe" "dist/SHA256SUMS.txt" --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "Umay Market v0.1.1" --notes "Umay Market v0.1.1 — Windows 10/11, Winget, GitHub uygulamaları ve güvenli GitHub tabanlı otomatik güncelleme." --latest
