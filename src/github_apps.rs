@@ -36,39 +36,39 @@ pub struct Spec {
 pub const APPS: &[Spec] = &[
     Spec {
         repo: "umay-hesap-makinesi",
-        name: "Umay Hesap Makinesi",
+        name: "Hesap Makinesi",
         summary: "Standart ve bilimsel hesaplamalar için modern hesap makinesi.",
-        registry_name: "Umay Hesap Makinesi",
+        registry_name: "Hesap Makinesi",
         registry_id: "{5F0D65F1-7A59-4D13-BC35-A8221B9DAA72}",
         accent: 0x387bea,
     },
     Spec {
         repo: "umay-hizli-komut-paleti",
-        name: "Umay Hızlı Komut Paleti",
+        name: "Hızlı Komut Paleti",
         summary: "Uygulamaları ve komutları klavyeden hızla açın.",
-        registry_name: "Umay Hızlı Komut Paleti",
+        registry_name: "Hızlı Komut Paleti",
         registry_id: "{0D243D07-6E61-48B3-9F92-202A76D3FBA5}",
         accent: 0x9775df,
     },
     Spec {
         repo: "umay-not-defteri",
-        name: "Umay Not Defteri",
+        name: "Not Defteri",
         summary: "Hızlı ve sade bir Windows metin düzenleyicisi.",
-        registry_name: "Umay Not Defteri",
+        registry_name: "Not Defteri",
         registry_id: "{E32A5B70-BC5D-4B65-AB89-8E79FD24B126}",
         accent: 0x41aa91,
     },
     Spec {
         repo: "umay-paint",
-        name: "Umay Paint",
+        name: "Paint",
         summary: "Çizim ve resim düzenleme uygulaması.",
-        registry_name: "Umay Paint",
+        registry_name: "Paint",
         registry_id: "{AE836F25-8B49-407F-A24B-5F2917C8C8A2}",
         accent: 0xf28d6d,
     },
     Spec {
         repo: "performans-gosterge-araci",
-        name: "Umay Performans",
+        name: "Performans",
         summary: "CPU, GPU ve bellek kullanımını canlı takip edin.",
         registry_name: "Performans",
         registry_id: "{96B9670E-B175-4864-B6D5-2A6CA6363143}",
@@ -84,9 +84,9 @@ pub const APPS: &[Spec] = &[
     },
     Spec {
         repo: "umay-ekran-alinti-araci",
-        name: "Umay Ekran Alıntısı (WinSS)",
+        name: "Ekran Alıntı Aracı",
         summary: "Bağımsız ekran alıntısı; Umay Dock içinde de bulunur.",
-        registry_name: "WinSS",
+        registry_name: "Ekran Alıntı Aracı",
         registry_id: "",
         accent: 0x35b8cb,
     },
@@ -166,6 +166,25 @@ fn display_name_matches(actual: &str, expected: &str, version: &str) -> bool {
         return false;
     };
     !version.is_empty() && (rest.is_empty() || rest.trim().eq_ignore_ascii_case("sürümü"))
+}
+
+// New installers use the short display names, but existing installations
+// must still be recognized until the user upgrades them.
+fn matches_registered_name(spec: &Spec, display: &str, version: &str) -> bool {
+    if display_name_matches(display, spec.registry_name, version) {
+        return true;
+    }
+    let legacy = match spec.repo {
+        "umay-hesap-makinesi" => "Umay Hesap Makinesi",
+        "umay-hizli-komut-paleti" => "Umay Hızlı Komut Paleti",
+        "umay-not-defteri" => "Umay Not Defteri",
+        "umay-paint" => "Umay Paint",
+        WINSS_REPO => "WinSS",
+        _ => return false,
+    };
+    display_name_matches(display, legacy, version)
+        || (is_winss_spec(spec)
+            && display_name_matches(display, "Umay Ekran Alıntısı (WinSS)", version))
 }
 
 #[derive(Clone, Debug)]
@@ -532,10 +551,7 @@ fn uninstall_key(spec: &Spec) -> Option<winreg::RegKey> {
                 let key = parent.open_subkey_with_flags(&name, KEY_READ).ok()?;
                 let display: String = key.get_value("DisplayName").ok()?;
                 let version: String = key.get_value("DisplayVersion").ok()?;
-                if display_name_matches(&display, spec.registry_name, &version)
-                    || (is_winss_spec(spec)
-                        && display_name_matches(&display, spec.name, &version))
-                {
+                if matches_registered_name(spec, &display, &version) {
                     Some(key)
                 } else {
                     None
@@ -559,10 +575,7 @@ pub fn installed_versions() -> HashMap<String, PackageRow> {
             let key = uninstall_key(spec)?;
             let display_name: String = key.get_value("DisplayName").ok()?;
             let version: String = key.get_value("DisplayVersion").ok()?;
-            if !display_name_matches(&display_name, spec.registry_name, &version)
-                && !(is_winss_spec(spec)
-                    && display_name_matches(&display_name, spec.name, &version))
-            {
+            if !matches_registered_name(spec, &display_name, &version) {
                 return None;
             }
             // A leftover uninstall entry alone cannot prove that a Dock is installed.
@@ -1031,6 +1044,24 @@ mod tests {
         assert!(!display_name_matches("Umay Dock Beta 0.2.40", "Umay Dock", "0.2.40"));
         assert!(!display_name_matches("Umay Dock 0.2.41 sürümü", "Umay Dock", "0.2.40"));
         assert!(!display_name_matches("Performans Monitor 0.2.3", "Performans", "0.2.3"));
+    }
+
+    #[test]
+    fn renamed_apps_keep_existing_installation_detection() {
+        for (repo, new_name, old_name) in [
+            ("umay-hesap-makinesi", "Hesap Makinesi", "Umay Hesap Makinesi"),
+            ("umay-hizli-komut-paleti", "Hızlı Komut Paleti", "Umay Hızlı Komut Paleti"),
+            ("umay-not-defteri", "Not Defteri", "Umay Not Defteri"),
+            ("umay-paint", "Paint", "Umay Paint"),
+            ("umay-ekran-alinti-araci", "Ekran Alıntı Aracı", "WinSS"),
+        ] {
+            let spec = APPS.iter().find(|app| app.repo == repo).unwrap();
+            assert_eq!(spec.name, new_name);
+            assert!(matches_registered_name(spec, new_name, "0.1.2"));
+            assert!(matches_registered_name(spec, old_name, "0.1.1"));
+        }
+        let dock = APPS.iter().find(|app| app.repo == DOCK_REPO).unwrap();
+        assert_eq!(dock.name, "Umay Dock");
     }
 
     #[cfg(windows)]
