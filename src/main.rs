@@ -155,6 +155,7 @@ mod icon_assets;
 mod screenshot_assets;
 mod github_apps;
 mod self_update;
+mod orphans;
 
 mod catalog {
     use super::Color32;
@@ -827,23 +828,35 @@ mod winget {
         Ok(parse_rows(&text, false).into_iter().take(50).collect())
     }
 
-    pub fn list_installed() -> Result<Vec<PackageRow>, String> {
+    pub fn scan_installed() -> (Result<Vec<PackageRow>, String>, Vec<crate::orphans::OrphanedRegistration>) {
+        let orphans = crate::orphans::scan();
         let winget = run(&[
             "list",
             "--accept-source-agreements",
             "--disable-interactivity",
         ]);
         let mut registry = registry_installed();
-        registry.extend(windows_app_entries());
-        match winget {
+        let shortcuts_and_store = windows_app_entries();
+        // A second, independently working installation with the same name
+        // must not be hidden just because an older Inno key is abandoned.
+        let mut live = registry.clone();
+        live.extend(shortcuts_and_store.iter().cloned());
+        registry.extend(shortcuts_and_store);
+        let result = match winget {
             Ok(text) => {
                 let mut rows = parse_rows(&text, false);
+                rows.retain(|row| !crate::orphans::is_stale_winget_row(row, &orphans, &live));
                 rows.append(&mut registry);
                 Ok(rows)
             }
             Err(error) if registry.is_empty() => Err(error),
             Err(_) => Ok(registry),
-        }
+        };
+        (result, orphans)
+    }
+
+    pub fn list_installed() -> Result<Vec<PackageRow>, String> {
+        scan_installed().0
     }
 
     // A registry entry or winget ID is not guaranteed for per-user and
@@ -911,7 +924,14 @@ mod winget {
             "--accept-source-agreements",
             "--disable-interactivity",
         ])
-        .map(|text| parse_rows(&text, true))
+        .map(|text| {
+            let orphans = crate::orphans::scan();
+            let mut live = registry_installed();
+            live.extend(windows_app_entries());
+            parse_rows(&text, true).into_iter()
+                .filter(|row| !crate::orphans::is_stale_winget_row(row, &orphans, &live))
+                .collect()
+        })
     }
 
     #[cfg(windows)]
@@ -940,6 +960,9 @@ mod winget {
                     continue;
                 };
                 if name.trim().is_empty() {
+                    continue;
+                }
+                if crate::orphans::is_broken_registry_entry(&entry) {
                     continue;
                 }
                 let version = entry.get_value("DisplayVersion").unwrap_or_default();
@@ -1555,6 +1578,7 @@ enum Event {
     Inventory {
         installed: Result<Vec<PackageRow>, String>,
         updates: Result<Vec<PackageRow>, String>,
+        orphans: Vec<orphans::OrphanedRegistration>,
     },
     WorkStarted(Operation),
     WorkProgress {
@@ -1642,6 +1666,8 @@ struct UmayMarket {
     search_results: Vec<AppInfo>,
     installed: HashMap<String, PackageRow>,
     updates: HashMap<String, PackageRow>,
+    orphans: Vec<orphans::OrphanedRegistration>,
+    confirm_orphan_cleanup: Option<String>,
     selected_apps: HashMap<String, AppInfo>,
     inventory_loading: bool,
     inventory_error: Option<String>,
@@ -1714,9 +1740,11 @@ impl UmayMarket {
                     })
                 };
                 let _ = worker_events.send(Event::WorkFinished(operation, result));
+                let (installed, orphans) = winget::scan_installed();
                 let _ = worker_events.send(Event::Inventory {
-                    installed: winget::list_installed(),
+                    installed,
                     updates: winget::list_updates(),
+                    orphans,
                 });
             }
         });
@@ -1750,6 +1778,8 @@ impl UmayMarket {
             search_results: vec![],
             installed: HashMap::new(),
             updates: HashMap::new(),
+            orphans: Vec::new(),
+            confirm_orphan_cleanup: None,
             selected_apps: HashMap::new(),
             inventory_loading: true,
             inventory_error: None,
@@ -1952,9 +1982,14 @@ impl UmayMarket {
                         }
                     }
                 }
-                Event::Inventory { installed, updates } => {
+                Event::Inventory { installed, updates, orphans } => {
                     self.inventory_loading = false;
                     self.inventory_error = None;
+                    self.orphans = orphans;
+                    if self.confirm_orphan_cleanup.as_ref().is_some_and(|id|
+                        !self.orphans.iter().any(|entry| entry.identity() == *id)) {
+                        self.confirm_orphan_cleanup = None;
+                    }
                     match installed {
                         Ok(rows) => {
                             self.installed = index_inventory(rows, &self.catalog);
@@ -3087,6 +3122,68 @@ impl UmayMarket {
                 "Winget, Windows ve Başlat menüsü taramasında uygulama bulunamadı.",
             );
         }
+        if !self.orphans.is_empty() {
+            ui.add_space(13.0);
+            ui.label(
+                RichText::new(format!(
+                    "Kalıntı kaldırma kayıtları ({})", self.orphans.len()
+                ))
+                .size(17.0)
+                .strong()
+                .color(text_color()),
+            );
+            ui.label(RichText::new(
+                "Program klasörü silinmiş ancak Windows kaldırma kaydı kalmış. +                 Bu kayıtlar yüklü uygulama sayılmaz. Yalnızca istediğiniz kaydı +                 temizleyebilirsiniz; kişisel dosyalar silinmez."
+            ).size(12.0).color(muted()));
+            ui.add_space(9.0);
+            for entry in self.orphans.clone() {
+                let identity = entry.identity();
+                let is_confirming = self.confirm_orphan_cleanup.as_deref() == Some(&identity);
+                egui::Frame::new()
+                    .fill(card())
+                    .corner_radius(9.0)
+                    .inner_margin(Margin::symmetric(12, 10))
+                    .show(ui, |ui| {
+                        ui.set_min_width(ui.available_width());
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new(&entry.name).strong().color(text_color()));
+                            if !entry.version.is_empty() {
+                                ui.label(RichText::new(format!("v{}", entry.version)).color(muted()));
+                            }
+                            if !is_confirming {
+                                if ui.button("Kalıntı kaydını temizle").clicked() {
+                                    self.confirm_orphan_cleanup = Some(identity.clone());
+                                }
+                            } else {
+                                ui.label(RichText::new("Yalnızca Windows kaldırma kaydı silinsin mi?")
+                                    .color(Color32::from_rgb(241, 170, 112)));
+                                if ui.button("Evet, kaydı temizle").clicked() {
+                                    self.confirm_orphan_cleanup = None;
+                                    match orphans::clear_confirmed(&entry) {
+                                        Ok(()) => {
+                                            self.orphans.retain(|item| item.identity() != identity);
+                                            self.notice = Some((
+                                                format!("{} için bozuk kaldırma kaydı temizlendi.", entry.name),
+                                                false, Instant::now(),
+                                            ));
+                                            self.inventory_loading = true;
+                                            refresh_inventory(self.event_sender.clone());
+                                        }
+                                        Err(error) => {
+                                            self.notice = Some((error, true, Instant::now()));
+                                        }
+                                    }
+                                }
+                                if ui.button("Vazgeç").clicked() {
+                                    self.confirm_orphan_cleanup = None;
+                                }
+                            }
+                        });
+                    });
+                ui.add_space(6.0);
+            }
+            ui.add_space(14.0);
+        }
         self.card_grid(ui, &apps);
     }
 
@@ -4108,9 +4205,9 @@ impl eframe::App for UmayMarket {
 
 fn refresh_inventory(sender: Sender<Event>) {
     std::thread::spawn(move || {
-        let installed = winget::list_installed();
+        let (installed, orphans) = winget::scan_installed();
         let updates = winget::list_updates();
-        let _ = sender.send(Event::Inventory { installed, updates });
+        let _ = sender.send(Event::Inventory { installed, updates, orphans });
     });
 }
 

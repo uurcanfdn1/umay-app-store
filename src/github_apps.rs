@@ -578,6 +578,11 @@ pub fn installed_versions() -> HashMap<String, PackageRow> {
             if !matches_registered_name(spec, &display_name, &version) {
                 return None;
             }
+            // A removed installation can leave an Inno Setup uninstall entry
+            // behind. Do not claim the EXE is installed when it is gone.
+            if crate::orphans::is_broken_registry_entry(&key) {
+                return None;
+            }
             // A leftover uninstall entry alone cannot prove that a Dock is installed.
             if is_dock(spec) {
                 let dir: String = key.get_value("InstallLocation").ok()?;

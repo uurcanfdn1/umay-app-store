@@ -4,7 +4,11 @@ Windows 10/11 için Rust + eframe/egui ile hazırlanmış hafif bir masaüstü u
 
 ## Kullanım
 
-GitHub Releases sayfasından `Umay-Market-v0.1.4-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
+GitHub Releases sayfasından `Umay-Market-v0.1.6-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
+
+## v0.1.6 — dışarıdan silinmiş uygulamalar
+
+Market'in **Yüklü Uygulamalar** taraması, Inno Setup kaldırma programı kaybolmuş ve kurulum klasörü silinmiş/boş kalmış uygulamaları yanlışlıkla **Yüklü** göstermiyor. Bu tür kayıtlar ayrı **Kalıntı kaldırma kayıtları** bölümünde listeleniyor. **Kalıntı kaydını temizle** ve ikinci onay ile yalnızca ilgili Windows kaldırma kaydı, silinme durumu yeniden doğrulanarak temizleniyor. Kurulu uygulamaların dosyalarına, ayarlara ve kayıtlarına dokunulmuyor. MSI, Microsoft Store ve şüpheli/eksik bilgili kayıtlar otomatik olarak kalıntı sayılmıyor. Genel winget uygulamaları ve GitHub'dan kurulan Umay uygulamaları için geçerlidir.
 
 ## Özellikler
 
