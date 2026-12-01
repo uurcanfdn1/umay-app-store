@@ -4,7 +4,13 @@ Windows 10/11 için Rust + eframe/egui ile hazırlanmış hafif bir masaüstü u
 
 ## Kullanım
 
-GitHub Releases sayfasından `Umay-Market-v0.1.6-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
+GitHub Releases sayfasından `Umay-Market-v0.1.7-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
+
+## v0.1.7 - BedikOcr ve surum denetimi
+
+- **Umay uygulamalari** bolumune Farketmezzz/BedikOcr-releases eklendi. Windows x64 Setup dosyasi GitHub Releases API ile bulunur; SHA-256 ve boyut dogrulanarak indirilir.
+- Windows kaldirma kaydinda BedikOcr kuruluysa Market yeni GitHub surumlerini karsilastirip **Guncelle** gosterir. Tasinabilir ZIP kurulumlari kaldirma kaydi olusturmuyorsa Market otomatik algilayamaz.
+- Farkli GitHub sahibi olan depolar destekleniyor; yeni Market icine dogrulanmis BedikOcr v0.1.12 ve Dock v0.2.45 yedek surumleri gomuldu. Eski disk onbellegi daha yeni yedek surumu bastiramaz.
 
 ## v0.1.6 — dışarıdan silinmiş uygulamalar
 

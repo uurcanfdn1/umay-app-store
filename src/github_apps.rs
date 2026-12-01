@@ -17,14 +17,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const OWNER: &str = "uurcanfdn1";
-const CACHE_TTL_SECS: u64 = 60 * 60;
+const UMAY_OWNER: &str = "uurcanfdn1";
+const CACHE_TTL_SECS: u64 = 15 * 60;
 const REFRESH_COOLDOWN_SECS: u64 = 30;
 const COOLDOWN_NOTICE: &str = "GitHub sürümleri son 30 saniyede denetlendi. Yeni bir sürüm yayınladıysanız kısa süre sonra yeniden kontrol edin.";
 const RATE_LIMIT_NOTICE: &str = "GitHub saatlik sürüm sorgulama sınırına ulaştı. Önceden doğrulanmış sürümler kullanılabilir; yeni sorgu sınır sıfırlanınca yapılacak.";
 const ACCESS_NOTICE: &str = "GitHub sürüm bilgilerine şu anda erişilemiyor. Kayıtlı sürümler korunuyor; daha sonra yeniden deneyin.";
 
 pub struct Spec {
+    pub owner: &'static str,
     pub repo: &'static str,
     pub name: &'static str,
     pub summary: &'static str,
@@ -35,6 +36,7 @@ pub struct Spec {
 
 pub const APPS: &[Spec] = &[
     Spec {
+        owner: UMAY_OWNER,
         repo: "umay-hesap-makinesi",
         name: "Hesap Makinesi",
         summary: "Standart ve bilimsel hesaplamalar için modern hesap makinesi.",
@@ -43,6 +45,7 @@ pub const APPS: &[Spec] = &[
         accent: 0x387bea,
     },
     Spec {
+        owner: UMAY_OWNER,
         repo: "umay-hizli-komut-paleti",
         name: "Hızlı Komut Paleti",
         summary: "Uygulamaları ve komutları klavyeden hızla açın.",
@@ -51,6 +54,7 @@ pub const APPS: &[Spec] = &[
         accent: 0x9775df,
     },
     Spec {
+        owner: UMAY_OWNER,
         repo: "umay-not-defteri",
         name: "Not Defteri",
         summary: "Hızlı ve sade bir Windows metin düzenleyicisi.",
@@ -59,6 +63,7 @@ pub const APPS: &[Spec] = &[
         accent: 0x41aa91,
     },
     Spec {
+        owner: UMAY_OWNER,
         repo: "umay-paint",
         name: "Paint",
         summary: "Çizim ve resim düzenleme uygulaması.",
@@ -67,6 +72,7 @@ pub const APPS: &[Spec] = &[
         accent: 0xf28d6d,
     },
     Spec {
+        owner: UMAY_OWNER,
         repo: "performans-gosterge-araci",
         name: "Performans",
         summary: "CPU, GPU ve bellek kullanımını canlı takip edin.",
@@ -75,6 +81,7 @@ pub const APPS: &[Spec] = &[
         accent: 0x30b9c7,
     },
     Spec {
+        owner: UMAY_OWNER,
         repo: "umay-dock",
         name: "Umay Dock",
         summary: "Windows için özelleştirilebilir dock; Hızlı Komut Paleti ve WinSS içerir.",
@@ -83,6 +90,7 @@ pub const APPS: &[Spec] = &[
         accent: 0x35b8cb,
     },
     Spec {
+        owner: UMAY_OWNER,
         repo: "umay-ekran-alinti-araci",
         name: "Ekran Alıntı Aracı",
         summary: "Bağımsız ekran alıntısı; Umay Dock içinde de bulunur.",
@@ -90,11 +98,25 @@ pub const APPS: &[Spec] = &[
         registry_id: "",
         accent: 0x35b8cb,
     },
+    Spec {
+        owner: "Farketmezzz",
+        repo: "BedikOcr-releases",
+        name: "BedikOcr",
+        summary: "Oyun altyazılarını ve Webtoon metinlerini ekrandan okuyup Türkçeye çevirir.",
+        registry_name: "BedikOcr",
+        registry_id: "",
+        accent: 0x6379ca,
+    },
 ];
 
 pub const WINSS_ID: &str = "bundled:umay-dock/winss";
 pub const DOCK_REPO: &str = "umay-dock";
 pub const WINSS_REPO: &str = "umay-ekran-alinti-araci";
+pub const BEDIK_REPO: &str = "BedikOcr-releases";
+
+fn is_bedik(spec: &Spec) -> bool {
+    spec.owner == "Farketmezzz" && spec.repo == BEDIK_REPO
+}
 
 pub fn is_winss(id: &str) -> bool {
     id.eq_ignore_ascii_case(WINSS_ID)
@@ -113,7 +135,7 @@ pub fn id(spec: &Spec) -> String {
         // Preserve the installed user's existing catalog/favourite/icon ID.
         WINSS_ID.to_owned()
     } else {
-        format!("github:{OWNER}/{}", spec.repo)
+        format!("github:{}/{}", spec.owner, spec.repo)
     }
 }
 
@@ -127,14 +149,14 @@ pub fn catalog_entries() -> Vec<AppInfo> {
             let mut app = AppInfo::new(
                 &id(spec),
                 spec.name,
-                "Umay • GitHub Releases",
+                if spec.owner == UMAY_OWNER { "Umay • GitHub Releases" } else { "Farketmezzz • GitHub Releases" },
                 spec.summary,
                 Category::Umay,
                 spec.accent,
             );
             app.description = format!(
-                "{} GitHub hesabındaki Umay uygulamasıdır. {} Market, GitHub'daki yayınlanmış Windows kurulumlarını doğrulayarak indirir; yeni sürümleri bu sayfadan yükleyebilirsiniz.",
-                spec.name, spec.summary
+                "{} GitHub hesabında yayınlanan {} uygulaması. {} Market, GitHub'daki yayınlanmış Windows kurulumlarını doğrulayarak indirir; yeni sürümleri bu sayfadan yükleyebilirsiniz.",
+                spec.owner, spec.name, spec.summary
             );
             if is_winss_spec(spec) {
                 app.description = "WinSS, Umay Dock içinde de bulunan bağımsız ekran alıntısı aracıdır. Dock yüklüyse Market aracı yüklü gösterir; Dock olmadan da WinSS GitHub Release kurulumu kullanılabilir.".into();
@@ -162,7 +184,9 @@ fn display_name_matches(actual: &str, expected: &str, version: &str) -> bool {
     }
     let suffix = suffix.trim();
     let version = version.trim().trim_start_matches(['v', 'V']);
-    let Some(rest) = suffix.strip_prefix(version) else {
+    let Some(rest) = suffix.strip_prefix(version)
+        .or_else(|| suffix.strip_prefix('v').and_then(|s| s.strip_prefix(version)))
+        .or_else(|| suffix.strip_prefix('V').and_then(|s| s.strip_prefix(version))) else {
         return false;
     };
     !version.is_empty() && (rest.is_empty() || rest.trim().eq_ignore_ascii_case("sürümü"))
@@ -173,6 +197,9 @@ fn display_name_matches(actual: &str, expected: &str, version: &str) -> bool {
 fn matches_registered_name(spec: &Spec, display: &str, version: &str) -> bool {
     if display_name_matches(display, spec.registry_name, version) {
         return true;
+    }
+    if is_bedik(spec) {
+        return display_name_matches(display, "Bedik OCR", version);
     }
     let legacy = match spec.repo {
         "umay-hesap-makinesi" => "Umay Hesap Makinesi",
@@ -196,14 +223,19 @@ pub struct Release {
     pub size: u64,
 }
 
-fn installer_name(name: &str) -> bool {
+fn installer_name(spec: &Spec, name: &str) -> bool {
+    if is_bedik(spec) {
+        // This repository publishes its Windows installer with a platform
+        // suffix, not the '*Setup.exe' pattern used by the Umay projects.
+        return name == "BedikOcr-Setup-windows-x64.exe";
+    }
     name.to_ascii_lowercase().ends_with("setup.exe")
 }
 
 fn valid_download_url(spec: &Spec, url: &str) -> bool {
     // The download address must match the validated repository, release tag
     // and asset name exactly; a prefix alone admits unrelated path suffixes.
-    let prefix = format!("https://github.com/{OWNER}/{}/releases/download/", spec.repo);
+    let prefix = format!("https://github.com/{}/{}/releases/download/", spec.owner, spec.repo);
     url.starts_with(&prefix) && !url[prefix.len()..].contains('?') && !url[prefix.len()..].contains('#')
 }
 
@@ -217,7 +249,7 @@ fn parse_release(spec: &Spec, json: &Value) -> Result<Release, String> {
         .ok_or("GitHub sürümünde dosya listesi yok.")?;
     let asset = assets
         .iter()
-        .find(|asset| asset["name"].as_str().is_some_and(installer_name))
+        .find(|asset| asset["name"].as_str().is_some_and(|name| installer_name(spec, name)))
         .ok_or("Bu sürümde Windows Setup.exe kurulum dosyası yayınlanmamış.")?;
     let file_name = asset["name"].as_str().unwrap();
     let url = asset["browser_download_url"]
@@ -227,8 +259,8 @@ fn parse_release(spec: &Spec, json: &Value) -> Result<Release, String> {
         return Err("GitHub indirme adresi beklenen depoya ait değil.".into());
     }
     if url != format!(
-        "https://github.com/{OWNER}/{}/releases/download/{version}/{file_name}",
-        spec.repo
+        "https://github.com/{}/{}/releases/download/{version}/{file_name}",
+        spec.owner, spec.repo
     ) {
         return Err("GitHub kurulum adresi sürüm ve dosya adıyla eşleşmiyor.".into());
     }
@@ -317,6 +349,20 @@ fn built_in_cache() -> ReleaseCache {
         .map(|json| decode_cache(&json)).unwrap_or_default()
 }
 
+fn merge_cached_releases(seeded: &mut ReleaseCache, persisted: ReleaseCache) {
+    // A persisted entry can be older than a newer snapshot bundled with a
+    // Market update. Keep whichever validated release has the higher version.
+    for (repo, item) in persisted.entries {
+        let snapshot_is_newer = seeded.entries.get(&repo)
+            .is_some_and(|built_in| newer(&built_in.release.version, &item.release.version));
+        if !snapshot_is_newer {
+            seeded.entries.insert(repo, item);
+        }
+    }
+    seeded.blocked_until = persisted.blocked_until;
+    seeded.last_refresh_attempt = persisted.last_refresh_attempt;
+}
+
 fn read_cache() -> ReleaseCache {
     let mut seeded = built_in_cache();
     let Some(path) = cache_path() else { return seeded; };
@@ -325,11 +371,7 @@ fn read_cache() -> ReleaseCache {
     }
     let Ok(bytes) = fs::read(&path) else { return seeded; };
     let Ok(json) = serde_json::from_slice::<Value>(&bytes) else { return seeded; };
-    let persisted = decode_cache(&json);
-    // User's newer validated records win over the original embedded snapshot.
-    seeded.entries.extend(persisted.entries);
-    seeded.blocked_until = persisted.blocked_until;
-    seeded.last_refresh_attempt = persisted.last_refresh_attempt;
+    merge_cached_releases(&mut seeded, decode_cache(&json));
     seeded
 }
 
@@ -384,7 +426,7 @@ struct FetchFailure {
 }
 
 fn fetch_remote(spec: &Spec, etag: Option<&str>, now: u64) -> Result<FetchOutcome, FetchFailure> {
-    let url = format!("https://api.github.com/repos/{OWNER}/{}/releases/latest", spec.repo);
+    let url = format!("https://api.github.com/repos/{}/{}/releases/latest", spec.owner, spec.repo);
     let mut request = ureq::get(&url)
         .set("User-Agent", "UmayMarket/1.2")
         .set("Accept", "application/vnd.github+json")
@@ -540,10 +582,22 @@ pub fn newer(latest: &str, installed: &str) -> bool {
     }
 }
 
+fn same_version(first: &str, second: &str) -> bool {
+    match (version_numbers(first), version_numbers(second)) {
+        (Some(mut a), Some(mut b)) => {
+            let count = a.len().max(b.len());
+            a.resize(count, 0);
+            b.resize(count, 0);
+            a == b
+        }
+        _ => false,
+    }
+}
+
 #[cfg(windows)]
 fn uninstall_key(spec: &Spec) -> Option<winreg::RegKey> {
     use winreg::{enums::*, RegKey};
-    if is_dock(spec) || is_winss_spec(spec) {
+    if is_dock(spec) || is_winss_spec(spec) || is_bedik(spec) {
         return [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE].iter().find_map(|root| {
             let parent = RegKey::predef(*root)
                 .open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\Uninstall", KEY_READ).ok()?;
@@ -588,8 +642,8 @@ pub fn installed_versions() -> HashMap<String, PackageRow> {
                 let dir: String = key.get_value("InstallLocation").ok()?;
                 let dir = PathBuf::from(dir);
                 if !dir.join("Umay-Dock.exe").is_file()
-                    || !dir.join("kenar_tray_observer.dll").is_file()
-                    || !version_numbers(&version).is_some_and(|v| v >= vec![0, 2, 40])
+                    || (version_numbers(&version).is_some_and(|v| v >= vec![0, 2, 40])
+                        && !dir.join("kenar_tray_observer.dll").is_file())
                 {
                     return None;
                 }
@@ -612,7 +666,7 @@ pub fn installed_versions() -> HashMap<String, PackageRow> {
 // A Dock installation makes the embedded tools available, but must not
 // overwrite a separately installed tool or invent independent uninstallers.
 fn mark_dock_components(installed: &mut HashMap<String, PackageRow>) {
-    let dock_id = format!("github:{OWNER}/{DOCK_REPO}").to_lowercase();
+    let dock_id = format!("github:{UMAY_OWNER}/{DOCK_REPO}").to_lowercase();
     if !installed.contains_key(&dock_id) {
         return;
     }
@@ -716,6 +770,19 @@ fn stop_running_app(
     use sysinfo::{ProcessesToUpdate, System};
 
     let Some(directory) = installed_directory(spec) else {
+        if is_bedik(spec) {
+            // Third-party installers may omit InstallLocation. Never kill a
+            // process using name alone; require the user to close it instead.
+            let mut system = sysinfo::System::new();
+            system.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+            let running = system.processes().values().any(|process| {
+                process.name().to_string_lossy().eq_ignore_ascii_case("BedikOcr.exe")
+            });
+            if !running {
+                return Ok(StoppedApps { resume_on_success: Vec::new(), resume_on_failure: Vec::new() });
+            }
+            return Err("BedikOcr açık. Güncellemeden önce uygulamayı kapatıp tekrar deneyin.".into());
+        }
         return Err(format!(
             "{} için kayıtlı kurulum klasörü bulunamadı. Çalışan uygulama güvenle kapatılamadığı için işlem durduruldu.",
             spec.name
@@ -812,6 +879,7 @@ fn check_cancel(cancel: &AtomicBool) -> Result<(), String> {
 
 #[cfg(windows)]
 fn run_installer(
+    spec: &Spec,
     path: &std::path::Path,
     cancel: &AtomicBool,
     stage: &str,
@@ -825,8 +893,13 @@ fn run_installer(
         speed_bps: None,
     });
     use std::os::windows::process::CommandExt;
-    let mut child = Command::new(path)
-        .args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"])
+    let mut command = Command::new(path);
+    // BedikOcr is independently packaged. Its installer is not documented as
+    // Inno Setup, so never pass Inno-only switches to a third-party EXE.
+    if !is_bedik(spec) {
+        command.args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"]);
+    }
+    let mut child = command
         .creation_flags(0x0800_0000)
         .stdin(Stdio::null())
         .spawn()
@@ -875,7 +948,9 @@ fn download(
     let cleanup = DownloadCleanup(path);
     let response = ureq::get(&release.url)
         .set("User-Agent", "UmayMarket/1.1")
-        .timeout(Duration::from_secs(30))
+        // OCR packages embed models and can be hundreds of MB. A 30-second
+        // total deadline is insufficient on typical home connections.
+        .timeout(Duration::from_secs(if release.size > 50_000_000 { 15 * 60 } else { 60 }))
         .call()
         .map_err(|err| format!("GitHub dosyası indirilemedi: {err}"))?;
     let mut input = response.into_reader();
@@ -945,7 +1020,7 @@ pub fn execute(
         let path = uninstall_exe(spec)?;
         let running = stop_running_app(spec, cancel, &mut on_progress)?;
         let result = (|| {
-            run_installer(&path, cancel, "Umay uygulaması kaldırılıyor...", &mut on_progress)?;
+            run_installer(spec, &path, cancel, "Uygulama kaldırılıyor...", &mut on_progress)?;
             if installed_versions().contains_key(&id(spec).to_lowercase()) {
                 return Err("Windows kaldırma kaydı hâlâ mevcut; kaldırma doğrulanamadı.".into());
             }
@@ -987,12 +1062,12 @@ pub fn execute(
         };
         let result = (|| {
             check_cancel(cancel)?;
-            run_installer(&file.0, cancel, "Umay kurulumu çalışıyor...", &mut on_progress)?;
+            run_installer(spec, &file.0, cancel, "Kurulum çalışıyor...", &mut on_progress)?;
             let installed = installed_versions();
             let Some(current) = installed.get(&id(spec).to_lowercase()) else {
                 return Err("Kurulum tamamlandı ancak Windows kurulumu doğrulanamadı.".into());
             };
-            if version_numbers(&release.version) != version_numbers(&current.version) {
+            if !same_version(&release.version, &current.version) {
                 return Err(format!(
                     "Kurulum sonrası sürüm uyuşmadı (GitHub: {}, Windows: {}).",
                     release.version, current.version
@@ -1034,6 +1109,10 @@ mod tests {
     #[test]
     fn recognizes_versions_without_false_upgrades() {
         assert!(newer("v0.2.3", "0.2.2"));
+        assert!(newer("v0.2.45", "0.2.43"));
+        assert!(newer("v0.1.12", "0.1.11"));
+        assert!(!newer("v0.1.12", "0.1.12"));
+        assert!(same_version("v0.1.12", "0.1.12.0"));
         assert!(newer("v1.0.0", "0.99.9"));
         assert!(!newer("v0.1.1", "0.1.1"));
         assert!(!newer("v0.1.0", "0.2.0"));
@@ -1101,6 +1180,38 @@ mod tests {
     }
 
     #[test]
+    fn bedik_ocr_external_owner_and_windows_setup_are_verified() {
+        let spec = APPS.iter().find(|s| is_bedik(s)).unwrap();
+        assert_eq!(id(spec), "github:Farketmezzz/BedikOcr-releases");
+        assert!(catalog_entries().iter().any(|app| app.id == id(spec)));
+        assert!(matches_registered_name(spec, "BedikOcr", "0.1.12"));
+        assert!(matches_registered_name(spec, "Bedik OCR", "0.1.11"));
+        assert!(!matches_registered_name(spec, "BedikOcr Trojan", "0.1.12"));
+        let sample = json!({
+            "tag_name": "v0.1.12",
+            "assets": [
+                {"name":"BedikOcr-windows-x64.zip","digest":format!("sha256:{}", "a".repeat(64)),
+                 "browser_download_url":"https://github.com/Farketmezzz/BedikOcr-releases/releases/download/v0.1.12/BedikOcr-windows-x64.zip"},
+                {"name":"BedikOcr-Setup-windows-x64.exe","size":210248509u64,
+                 "digest":"sha256:42182dbb576c9f22b9bc3ee3745b23de67fa0139c02b39d04cefe31cdc309787",
+                 "browser_download_url":"https://github.com/Farketmezzz/BedikOcr-releases/releases/download/v0.1.12/BedikOcr-Setup-windows-x64.exe"}
+            ]
+        });
+        let release = parse_release(spec, &sample).unwrap();
+        assert_eq!(release.version, "v0.1.12");
+        assert_eq!(release.file_name, "BedikOcr-Setup-windows-x64.exe");
+        assert_eq!(release.size, 210248509);
+        let mut altered = sample.clone();
+        altered["assets"][1]["browser_download_url"] =
+            json!("https://github.com/uurcanfdn1/BedikOcr-releases/releases/download/v0.1.12/BedikOcr-Setup-windows-x64.exe");
+        assert!(parse_release(spec, &altered).is_err());
+        altered["assets"][1]["browser_download_url"] =
+            sample["assets"][1]["browser_download_url"].clone();
+        altered["assets"][1]["digest"] = json!("sha256:missing");
+        assert!(parse_release(spec, &altered).is_err());
+    }
+
+    #[test]
     fn dock_marks_tools_installed_without_hiding_standalone_versions() {
         let dock = APPS.iter().find(|spec| is_dock(spec)).unwrap();
         let mut installed = HashMap::new();
@@ -1134,7 +1245,7 @@ mod tests {
             ]
         });
         let release = parse_release(spec, &json).unwrap();
-        assert!(installer_name(&release.file_name));
+        assert!(installer_name(spec, &release.file_name));
         assert_eq!(release.size, 2000);
         let mut malicious = json.clone();
         malicious["assets"][1]["browser_download_url"] = serde_json::json!("https://other.example/setup.exe");
@@ -1180,6 +1291,26 @@ mod tests {
     }
 
     #[test]
+    fn newer_builtin_release_is_not_overridden_by_stale_disk_cache() {
+        let spec = APPS.iter().find(|spec| is_dock(spec)).unwrap();
+        let mut built_in = built_in_cache();
+        let current = built_in.entries[spec.repo].release.version.clone();
+        assert_eq!(current, "v0.2.45");
+        let mut disk = built_in.entries[spec.repo].clone();
+        disk.release.version = "v0.2.41".into();
+        disk.release.url = format!(
+            "https://github.com/{}/{}/releases/download/v0.2.41/Umay-Dock-v0.2.41-Setup.exe",
+            spec.owner, spec.repo
+        );
+        let old = disk.release.version.clone();
+        assert!(newer(&current, &old));
+        let mut persisted = ReleaseCache::default();
+        persisted.entries.insert(spec.repo.into(), disk);
+        merge_cached_releases(&mut built_in, persisted);
+        assert_eq!(built_in.entries[spec.repo].release.version, current);
+    }
+
+    #[test]
     fn rate_limit_is_presented_as_one_user_friendly_notice() {
         let errors: HashMap<_, _> = APPS.iter().map(|spec| (id(spec), RATE_LIMIT_NOTICE.into())).collect();
         assert_eq!(error_summary(&errors).unwrap(), RATE_LIMIT_NOTICE);
@@ -1187,12 +1318,12 @@ mod tests {
     }
 
     #[test]
-    fn first_run_has_seven_sha_verified_release_snapshots() {
+    fn first_run_has_sha_verified_release_snapshots() {
         let state = built_in_cache();
         assert_eq!(state.entries.len(), APPS.len());
         for spec in APPS {
             let item = &state.entries[spec.repo];
-            assert!(installer_name(&item.release.file_name));
+            assert!(installer_name(spec, &item.release.file_name));
             assert!(valid_download_url(spec, &item.release.url));
             assert_eq!(item.release.sha256.len(), 64);
         }

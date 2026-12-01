@@ -78,13 +78,13 @@
     },
     "umay-dock": {
       "release": {
-        "tag_name": "v0.2.41",
+        "tag_name": "v0.2.45",
         "assets": [
           {
-            "name": "Umay-Dock-v0.2.41-Setup.exe",
-            "browser_download_url": "https://github.com/uurcanfdn1/umay-dock/releases/download/v0.2.41/Umay-Dock-v0.2.41-Setup.exe",
-            "digest": "sha256:8c8e37cd4a922f9045e6284f56e2fa8f74bd994fdd0d23c0ccada89b7fa06f3e",
-            "size": 6112721
+            "name": "Umay-Dock-v0.2.45-Setup.exe",
+            "browser_download_url": "https://github.com/uurcanfdn1/umay-dock/releases/download/v0.2.45/Umay-Dock-v0.2.45-Setup.exe",
+            "digest": "sha256:d78717552ffb71dc13d5f779a48ebb98de995f336af33c8133bc9298fe897e51",
+            "size": 6124168
           }
         ]
       },
@@ -100,6 +100,21 @@
             "browser_download_url": "https://github.com/uurcanfdn1/umay-ekran-alinti-araci/releases/download/v0.7.5/Umay-WinSS-v0.7.5-Setup.exe",
             "digest": "sha256:48103038ec4fae562594801566896f35d250020b1ab1b5ef16312d9407522f44",
             "size": 5309884
+          }
+        ]
+      },
+      "fetched_at": 0,
+      "etag": null
+    },
+    "BedikOcr-releases": {
+      "release": {
+        "tag_name": "v0.1.12",
+        "assets": [
+          {
+            "name": "BedikOcr-Setup-windows-x64.exe",
+            "browser_download_url": "https://github.com/Farketmezzz/BedikOcr-releases/releases/download/v0.1.12/BedikOcr-Setup-windows-x64.exe",
+            "digest": "sha256:42182dbb576c9f22b9bc3ee3745b23de67fa0139c02b39d04cefe31cdc309787",
+            "size": 210248509
           }
         ]
       },
