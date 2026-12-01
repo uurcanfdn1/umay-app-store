@@ -144,7 +144,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:MARKET_VERSION"
           $setup = "Umay-Market-v$env:MARKET_VERSION-Setup.exe"
-          $notes = 'Windows 10/11 x64 Umay Market. v0.1.7: Umay uygulamalari kataloguna BedikOcr (Farketmezzz/BedikOcr-releases) eklendi. BedikOcr Windows Setup dosyasi dogrudan GitHub Releases uzerinden surum ve SHA-256 dogrulamasi ile indirilir; Windows kurulum kaydi bulunan surumler icin yeni guncellemeler gosterilir. GitHub surum onbellegi iyilestirildi; gomulu Dock v0.2.45 kaydi eski onbellek yuzunden geri dusmez. Setup onceki Market kurulumunu koruyarak gunceller.'
+          $notes = 'Windows 10/11 x64 Umay Market v0.1.8: BedikOcr uygulamasinin gercek 256x256 logosu resmi BedikOcr v0.1.12 Windows EXE kaynaklarindan alinip varsayilan ikonun yerine yerlestirildi. BedikOcr GitHub Releases guncelleme destegi ve SHA-256 kontrollu kurulum, Dock onbellek duzeltmesi ve kaldirma kaydi korumalari devam ediyor.'
           if ('${{ steps.release_check.outputs.replace }}' -eq 'true') {
             # Never remove the existing EXE until the installer is safely uploaded.
             gh release upload $tag "dist/$setup" --repo "$env:GITHUB_REPOSITORY"

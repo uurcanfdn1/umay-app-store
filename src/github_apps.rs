@@ -1212,6 +1212,20 @@ mod tests {
     }
 
     #[test]
+    fn bedik_ocr_embeds_original_windows_exe_icon() {
+        // Extracted from the SHA-256-verified official v0.1.12 BedikOcr.exe.
+        // Prevent a future release from silently reverting to a mock icon.
+        let bytes = crate::icon_assets::embedded_icon("github:farketmezzz/bedikocr-releases")
+            .expect("BedikOcr must have an embedded icon");
+        assert_eq!(
+            format!("{:x}", Sha256::digest(bytes)),
+            "f4dc4ef256975f3f2f7325138a5c5d2aa795d94de36a195bf1ceb219956df185"
+        );
+        let picture = image::load_from_memory(bytes).expect("BedikOcr icon must decode as PNG");
+        assert_eq!((picture.width(), picture.height()), (256, 256));
+    }
+
+    #[test]
     fn dock_marks_tools_installed_without_hiding_standalone_versions() {
         let dock = APPS.iter().find(|spec| is_dock(spec)).unwrap();
         let mut installed = HashMap::new();

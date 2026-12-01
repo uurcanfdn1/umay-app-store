@@ -4,7 +4,11 @@ Windows 10/11 için Rust + eframe/egui ile hazırlanmış hafif bir masaüstü u
 
 ## Kullanım
 
-GitHub Releases sayfasından `Umay-Market-v0.1.7-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
+GitHub Releases sayfasından `Umay-Market-v0.1.8-Setup.exe` dosyasını indirin ve çalıştırın. Setup, uygulamayı varsayılan olarak `%LOCALAPPDATA%\Programs\Umay\Market` klasörüne kurar; Başlat menüsünde ve masaüstünde **Umay Market** kısayolu oluşturur ve Windows'un **Yüklü Uygulamalar** ekranına kaldırma seçeneği ekler. Uygulama arama ve yönetme işlemleri için Windows'un winget paket yöneticisini kullanır. Winget'in (App Installer) sistemde kurulu olması gerekir. İşlemler arka planda çalışır; izin isteyen üçüncü taraf kurulumlarda Windows onayı gerekebilir.
+
+## v0.1.8 - Orijinal BedikOcr ikonu
+
+Market, BedikOcr icin gecici simge yerine resmi v0.1.12 BedikOcr.exe icindeki 256x256 Windows simgesini gomuyor. PNG, SHA-256 ile dogrulanan BedikOcr-windows-x64.zip paketinden elde edilip assets/icons/bedik.ocr.png altina kaydedildi; kaynak Windows EXE dagitima eklenmiyor.
 
 ## v0.1.7 - BedikOcr ve surum denetimi
 
