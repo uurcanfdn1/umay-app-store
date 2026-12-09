@@ -1229,6 +1229,7 @@ mod tests {
     fn umay_app_catalog_embeds_current_official_artwork() {
         // Approved published icons, not the old copies in market-assets.zip.
         let official = [
+            ("github:uurcanfdn1/umay-dock", "434d09e014db4cffad3c567bbb114974e9b9c99dfb64e614b497c4af7af4a95f"),
             ("github:uurcanfdn1/umay-hizli-komut-paleti", "13d402e4e630aa69370363b834845948b03eda4eb5979c3269705922215e9574"),
             ("github:uurcanfdn1/umay-not-defteri", "320fc85f7fc7e6eee38003e50e9a6485dd4763a7fb94c885b6b52d5f2a8efb66"),
             ("github:uurcanfdn1/umay-paint", "5314c529854177b044f0da869d5005b5ce2fa41de04027daaa4be3665b036d6f"),

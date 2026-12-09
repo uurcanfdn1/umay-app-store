@@ -107,6 +107,7 @@ UMAY_ARTWORK = {
 # Committed official app icons; unlike assets/icons these cannot be restored
 # to the old artwork by the historical market-assets archives in CI.
 CURATED_UMAY_ICONS = {
+    "github:uurcanfdn1/umay-dock": "branding/umay-apps/umay.dock.png",
     "github:uurcanfdn1/umay-hizli-komut-paleti": "branding/umay-apps/umay.hizli-komut-paleti.png",
     "github:uurcanfdn1/umay-not-defteri": "branding/umay-apps/umay.not-defteri.png",
     "github:uurcanfdn1/umay-paint": "branding/umay-apps/umay.paint.png",

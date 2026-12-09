@@ -1,6 +1,6 @@
 [package]
 name = "umay-market"
-version = "0.1.11"
+version = "0.1.12"
 edition = "2021"
 description = "Umay Market - Windows icin hafif ve modern winget uygulama magazasi"
 

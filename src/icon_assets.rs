@@ -108,7 +108,7 @@ pub fn embedded_icon(id: &str) -> Option<&'static [u8]> {
         "zen-team.zen-browser" => Some(include_bytes!("../assets/icons/zen-team.zen-browser.png")),
         "zoom.zoom" => Some(include_bytes!("../assets/icons/zoom.zoom.png")),
         "github:farketmezzz/bedikocr-releases" => Some(include_bytes!("../assets/icons/bedik.ocr.png")),
-        "github:uurcanfdn1/umay-dock" => Some(include_bytes!("../assets/icons/umay.dock.png")),
+        "github:uurcanfdn1/umay-dock" => Some(include_bytes!("../assets/branding/umay-apps/umay.dock.png")),
         "bundled:umay-dock/winss" => Some(include_bytes!("../assets/icons/umay.winss.png")),
         "github:uurcanfdn1/umay-hesap-makinesi" => Some(include_bytes!("../assets/icons/umay.hesap-makinesi.png")),
         "github:uurcanfdn1/umay-hizli-komut-paleti" => Some(include_bytes!("../assets/branding/umay-apps/umay.hizli-komut-paleti.png")),

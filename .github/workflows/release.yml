@@ -148,7 +148,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:MARKET_VERSION"
           $setup = "Umay-Market-v$env:MARKET_VERSION-Setup.exe"
-          $notes = 'Windows 10/11 x64 Umay Market v0.1.11: Sol kenar cubugunda Umay Market basliginin yanindaki gereksiz mavi simge kaldirildi, baslik yuksekligi korundu. Windows EXE, Setup, pencere ikonlari; onceki Umay uygulama ikonlari, islevler, kurulum kimligi, kullanici ayarlari ve SHA-256 kontrollu guncelleme sistemi korundu.'
+          $notes = 'Windows 10/11 x64 Umay Market v0.1.12: Umay Uygulamalari kataloga yeni koyu lacivert U ve disli tasarimli Umay Dock simgesi eklendi. Onayli Not Defteri, Paint ve Hizli Komut Paleti ikonlari; Market tasarimi, islevler, kurulum kimligi, kullanici ayarlari ve SHA256 kontrollu guncelleme sistemi korundu.'
           if ('${{ steps.release_check.outputs.replace }}' -eq 'true') {
             # Never remove the existing EXE until the installer is safely uploaded.
             gh release upload $tag "dist/$setup" --repo "$env:GITHUB_REPOSITORY"
