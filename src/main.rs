@@ -2342,9 +2342,8 @@ impl UmayMarket {
 
     fn sidebar_navigation(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(32.0), Sense::hover());
-            paint_store_logo(ui.painter(), icon_rect);
-            ui.add_space(3.0);
+            // Keep the header height, but show only the app name.
+            ui.set_min_height(32.0);
             ui.label(
                 RichText::new("Umay Market")
                     .font(bold_font(19.0))
@@ -4303,29 +4302,6 @@ fn header_icon_button(ui: &mut egui::Ui, icon: HeaderIcon, enabled: bool) -> boo
         }
     }
     enabled && response.clicked()
-}
-
-fn paint_store_logo(painter: &egui::Painter, rect: egui::Rect) {
-    painter.rect_filled(rect, 8.0, PRIMARY);
-    let bag = egui::Rect::from_min_size(
-        rect.left_top() + Vec2::new(7.0, 12.0),
-        Vec2::new(14.0, 11.0),
-    );
-    painter.rect_stroke(
-        bag,
-        2.0,
-        Stroke::new(1.6_f32, Color32::WHITE),
-        egui::StrokeKind::Inside,
-    );
-    painter.add(egui::Shape::line(
-        vec![
-            rect.left_top() + Vec2::new(10.0, 13.0),
-            rect.left_top() + Vec2::new(10.0, 8.0),
-            rect.left_top() + Vec2::new(18.0, 8.0),
-            rect.left_top() + Vec2::new(18.0, 13.0),
-        ],
-        Stroke::new(1.6_f32, Color32::WHITE),
-    ));
 }
 
 fn category_chip(ui: &mut egui::Ui, category: Category) -> bool {
