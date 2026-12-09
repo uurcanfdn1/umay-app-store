@@ -25,6 +25,8 @@ fn main() {
             .set("ProductName", "Umay Market")
             .set("FileDescription", "Umay Market - Windows uygulama mağazası")
             .set("OriginalFilename", "Umay Market.exe")
+            .set("FileVersion", env!("CARGO_PKG_VERSION"))
+            .set("ProductVersion", env!("CARGO_PKG_VERSION"))
             .set_icon("assets/umay-market.ico")
             .compile()
             .expect("Umay Market Windows icon compilation failed");

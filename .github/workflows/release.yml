@@ -83,6 +83,10 @@ jobs:
           $expectedOverlayHash = 'AD62BFAE388C21AD2A255D6BB26546EEFB5D8A243C94440D4BF5A4669F332EC7'
           if ($overlayHash -ne $expectedOverlayHash) { throw "Icon overlay checksum mismatch: $overlayHash" }
           Expand-Archive -LiteralPath $overlay -DestinationPath 'assets' -Force
+          # Bundled archives contain previous icon art; apply the new Market
+          # window/EXE/Setup branding AFTER extraction without touching app icons.
+          Copy-Item -LiteralPath 'assets/branding/umay-market-icon.png' -Destination 'assets/umay-market-icon.png' -Force
+          Copy-Item -LiteralPath 'assets/branding/umay-market.ico' -Destination 'assets/umay-market.ico' -Force
           if (-not (Test-Path 'assets/umay-market.ico')) { throw 'Missing Windows app icon' }
 
       - name: Restore pinned screenshots
@@ -144,7 +148,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:MARKET_VERSION"
           $setup = "Umay-Market-v$env:MARKET_VERSION-Setup.exe"
-          $notes = 'Windows 10/11 x64 Umay Market v0.1.8: BedikOcr uygulamasinin gercek 256x256 logosu resmi BedikOcr v0.1.12 Windows EXE kaynaklarindan alinip varsayilan ikonun yerine yerlestirildi. BedikOcr GitHub Releases guncelleme destegi ve SHA-256 kontrollu kurulum, Dock onbellek duzeltmesi ve kaldirma kaydi korumalari devam ediyor.'
+          $notes = 'Windows 10/11 x64 Umay Market v0.1.9: sade mat lacivert cantali, buyuk Umay ve kucuk Store yazili yeni uygulama ikonu. EXE, Setup, pencere ve kisayollarin ikonu guncellendi. Tum Market islevleri, mevcut kullanici ayarlari, kurulum kimligi ve SHA-256 kontrollu guncelleme sistemi korunur.'
           if ('${{ steps.release_check.outputs.replace }}' -eq 'true') {
             # Never remove the existing EXE until the installer is safely uploaded.
             gh release upload $tag "dist/$setup" --repo "$env:GITHUB_REPOSITORY"
