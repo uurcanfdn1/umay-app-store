@@ -92,12 +92,24 @@ FULL_COLOR_SLUGS = {
 # GitHub apps have their own official artwork; keep these entries when the
 # generated Rust icon table is refreshed.
 UMAY_ARTWORK = {
+    "github:farketmezzz/bedikocr-releases": "bedik.ocr.png",
+    "github:uurcanfdn1/umay-dock": "umay.dock.png",
+    "github:uurcanfdn1/umay-ekran-alinti-araci": "umay.winss.png",
     "bundled:umay-dock/winss": "umay.winss.png",
     "github:uurcanfdn1/umay-hesap-makinesi": "umay.hesap-makinesi.png",
     "github:uurcanfdn1/umay-hizli-komut-paleti": "umay.hizli-komut-paleti.png",
     "github:uurcanfdn1/umay-not-defteri": "umay.not-defteri.png",
     "github:uurcanfdn1/umay-paint": "umay.paint.png",
     "github:uurcanfdn1/performans-gosterge-araci": "umay.performans.png",
+}
+
+
+# Committed official app icons; unlike assets/icons these cannot be restored
+# to the old artwork by the historical market-assets archives in CI.
+CURATED_UMAY_ICONS = {
+    "github:uurcanfdn1/umay-hizli-komut-paleti": "branding/umay-apps/umay.hizli-komut-paleti.png",
+    "github:uurcanfdn1/umay-not-defteri": "branding/umay-apps/umay.not-defteri.png",
+    "github:uurcanfdn1/umay-paint": "branding/umay-apps/umay.paint.png",
 }
 
 
@@ -174,11 +186,12 @@ def main():
             f'        "{item_id}" => Some(include_bytes!("../assets/icons/{item_id}.png")),'
         )
     for item_id, file_name in UMAY_ARTWORK.items():
-        asset = ASSETS / file_name
+        asset_rel = CURATED_UMAY_ICONS.get(item_id, f"icons/{file_name}")
+        asset = ROOT / "assets" / asset_rel
         if not asset.is_file() or not png_dimensions(asset.read_bytes()):
             raise RuntimeError(f"Missing or invalid Umay app artwork: {asset}")
         lines.append(
-            f'        "{item_id}" => Some(include_bytes!("../assets/icons/{file_name}")),'
+            f'        "{item_id}" => Some(include_bytes!("../assets/{asset_rel}")),'
         )
     lines.extend(["        _ => None,", "    }", "}", ""])
     GENERATED.write_text("\n".join(lines), encoding="utf-8")

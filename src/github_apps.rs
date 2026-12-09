@@ -1226,6 +1226,29 @@ mod tests {
     }
 
     #[test]
+    fn umay_app_catalog_embeds_current_official_artwork() {
+        // Approved published icons, not the old copies in market-assets.zip.
+        let official = [
+            ("github:uurcanfdn1/umay-hizli-komut-paleti", "13d402e4e630aa69370363b834845948b03eda4eb5979c3269705922215e9574"),
+            ("github:uurcanfdn1/umay-not-defteri", "320fc85f7fc7e6eee38003e50e9a6485dd4763a7fb94c885b6b52d5f2a8efb66"),
+            ("github:uurcanfdn1/umay-paint", "5314c529854177b044f0da869d5005b5ce2fa41de04027daaa4be3665b036d6f"),
+        ];
+        for (id, digest) in official {
+            let bytes = crate::icon_assets::embedded_icon(id)
+                .unwrap_or_else(|| panic!("No Umay artwork for {id}"));
+            assert_eq!(format!("{:x}", Sha256::digest(bytes)), digest, "{id}");
+            let png = image::load_from_memory(bytes)
+                .unwrap_or_else(|_| panic!("Invalid PNG for {id}"));
+            assert_eq!((png.width(), png.height()), (256, 256), "{id}");
+        }
+        // Every Umay Applications listing must have an icon, including the
+        // standalone screenshot tool; don't show initials as a fallback.
+        for spec in APPS {
+            let id = id(spec).to_lowercase();
+            assert!(crate::icon_assets::embedded_icon(&id).is_some(), "{id}");
+        }
+    }
+    #[test]
     fn dock_marks_tools_installed_without_hiding_standalone_versions() {
         let dock = APPS.iter().find(|spec| is_dock(spec)).unwrap();
         let mut installed = HashMap::new();

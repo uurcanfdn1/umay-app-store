@@ -111,9 +111,10 @@ pub fn embedded_icon(id: &str) -> Option<&'static [u8]> {
         "github:uurcanfdn1/umay-dock" => Some(include_bytes!("../assets/icons/umay.dock.png")),
         "bundled:umay-dock/winss" => Some(include_bytes!("../assets/icons/umay.winss.png")),
         "github:uurcanfdn1/umay-hesap-makinesi" => Some(include_bytes!("../assets/icons/umay.hesap-makinesi.png")),
-        "github:uurcanfdn1/umay-hizli-komut-paleti" => Some(include_bytes!("../assets/icons/umay.hizli-komut-paleti.png")),
-        "github:uurcanfdn1/umay-not-defteri" => Some(include_bytes!("../assets/icons/umay.not-defteri.png")),
-        "github:uurcanfdn1/umay-paint" => Some(include_bytes!("../assets/icons/umay.paint.png")),
+        "github:uurcanfdn1/umay-hizli-komut-paleti" => Some(include_bytes!("../assets/branding/umay-apps/umay.hizli-komut-paleti.png")),
+        "github:uurcanfdn1/umay-not-defteri" => Some(include_bytes!("../assets/branding/umay-apps/umay.not-defteri.png")),
+        "github:uurcanfdn1/umay-paint" => Some(include_bytes!("../assets/branding/umay-apps/umay.paint.png")),
+        "github:uurcanfdn1/umay-ekran-alinti-araci" => Some(include_bytes!("../assets/icons/umay.winss.png")),
         "github:uurcanfdn1/performans-gosterge-araci" => Some(include_bytes!("../assets/icons/umay.performans.png")),
         _ => None,
     }

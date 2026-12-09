@@ -2,7 +2,7 @@
 ; Builds a Setup EXE; the bundled app is installed as Umay Market.exe.
 #define MyAppName "Umay Market"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.9"
+  #define MyAppVersion "0.1.10"
 #endif
 #define MyAppPublisher "Umay"
 #define MyAppExeName "Umay Market.exe"
